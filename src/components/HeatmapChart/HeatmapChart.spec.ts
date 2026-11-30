@@ -343,7 +343,7 @@ describe('HeatmapChart', () => {
     await bin.trigger('mouseenter')
     expect(wrapper.findComponent(BaseChartStub).props('hoveredIndex')).toBe(0)
     expect(wrapper.findAll('rect').map((cell) => cell.classes().includes('opacity-40')))
-      .toEqual([false, false, true])
+      .toEqual([false, true, true])
     expect(wrapper.findAll('.sds-heatmap-legend button').map((item) => item.classes().includes('opacity-40')))
       .toEqual([false, true])
 
@@ -422,7 +422,7 @@ describe('HeatmapChart', () => {
     const isDarkMode = ref(false)
     const wrapper = mount(HeatmapChart, {
       props: {
-        data: Array.from({ length: 6 }, (_, value) => ({ x: `x${value}`, y: 'Morning', value })),
+        data: [0, 0.5, 1.5, 2.5, 3.5, 5].map((value) => ({ x: `x${value}`, y: 'Morning', value })),
       },
       global: {
         stubs: { SdsBaseChart: BaseChartStub },

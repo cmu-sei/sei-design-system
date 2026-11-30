@@ -6,7 +6,7 @@ import { useDarkMode } from '@/composables/useDarkMode'
 import { useChartConfig } from '@/composables/useChartConfig'
 import { BAND_PADDING } from '@/helpers/charts/constants'
 import { heatmapColors, heatmapColorsDark } from '@/helpers/charts/colors'
-import { scaleBand, scaleQuantize, min, max } from '@/lib/d3'
+import { scaleBand, scaleQuantize, max } from '@/lib/d3'
 
 export interface HeatmapCell {
   x: string
@@ -51,6 +51,13 @@ export interface HeatmapLayoutOptions {
   cellGap?: number
 }
 
+interface HeatmapColorScale {
+  (value: number): string
+  domain: () => [number, number]
+  range: () => string[]
+  invertExtent: (color: string) => [number, number]
+}
+
 export function heatmapGridSize(count: number, cellSize: number, gap: number): number {
   return count > 0 ? count * cellSize + (count - 1) * gap : 0
 }
@@ -67,10 +74,6 @@ function formatRangeValue(value: number): string {
     .toFixed(fractionDigits)
     .replace(/\.0+$/, '')
     .replace(/(\.\d*[1-9])0+$/, '$1')
-}
-
-function formatRangeLabel(range: [number, number]): string {
-  return `${formatRangeValue(range[0])} - ${formatRangeValue(range[1])}`
 }
 
 export function useHeatmapChart(
@@ -123,15 +126,36 @@ export function useHeatmapChart(
 
   const valueExtent = computed<[number, number]>(() => {
     if (!data.value.length) return [0, 1]
-    const minValue = min(data.value, (d) => d.value) ?? 0
     const maxValue = max(data.value, (d) => d.value) ?? 0
-    if (minValue === maxValue) return [minValue, minValue + 1]
-    return [minValue, maxValue]
+    // Keep zero on the first palette color; revisit with a diverging scale if negative values are supported.
+    return [0, maxValue > 0 ? maxValue : 1]
   })
 
-  const colorScale = computed(() =>
-    scaleQuantize<string>().domain(valueExtent.value).range(palette.value),
-  )
+  const positiveColorScale = computed(() => {
+    const zeroColor = palette.value[0]
+    const positivePalette = palette.value.slice(1).filter((color) => color !== zeroColor)
+    const fallbackPalette = isDark.value ? heatmapColorsDark : heatmapColors
+    const fallbackPositiveColor = fallbackPalette.slice(1).find((color) => color !== zeroColor)
+    const range = positivePalette.length > 0
+      ? positivePalette
+      : fallbackPositiveColor
+        ? [fallbackPositiveColor]
+        : []
+    return scaleQuantize<string>()
+      .domain(valueExtent.value)
+      .range(range)
+  })
+
+  const colorScale = computed<HeatmapColorScale>(() => {
+    const zeroColor = palette.value[0]
+    const positiveScale = positiveColorScale.value
+    const scale: HeatmapColorScale = (value) => value === 0 ? zeroColor : positiveScale(value)
+    scale.domain = () => positiveScale.domain()
+    scale.range = () => [zeroColor, ...positiveScale.range()]
+    scale.invertExtent = (color) =>
+      color === zeroColor ? [0, 0] : positiveScale.invertExtent(color)
+    return scale
+  })
 
   const rangeColors = computed(() => colorScale.value.range())
   const rangeIndex = computed(() => new Map(rangeColors.value.map((color, i) => [color, i])))
@@ -141,13 +165,14 @@ export function useHeatmapChart(
       const bandWidth = xScale.value.bandwidth()
       const bandHeight = yScale.value.bandwidth()
       const color = colorScale.value(cell.value)
+      const binIndex = cell.value === 0 ? 0 : rangeIndex.value.get(color) ?? 0
       return {
         x: xScale.value(cell.x) ?? 0,
         y: yScale.value(cell.y) ?? 0,
         width: bandWidth,
         height: bandHeight,
         color,
-        binIndex: rangeIndex.value.get(color) ?? 0,
+        binIndex,
         data: cell
       }
     })
@@ -176,7 +201,7 @@ export function useHeatmapChart(
       const [start, end] = colorScale.value.invertExtent(color)
       const range: [number, number] = [start ?? valueExtent.value[0], end ?? valueExtent.value[1]]
       return {
-        label: formatRangeLabel(range),
+        label: i === 0 ? '0' : `${i === 1 ? '>0' : formatRangeValue(range[0])} - ${formatRangeValue(range[1])}`,
         color,
         range,
         binIndex: i

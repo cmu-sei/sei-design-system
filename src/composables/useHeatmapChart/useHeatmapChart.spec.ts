@@ -100,23 +100,26 @@ describe('useHeatmapChart', () => {
 
     expect(chart.cells.value).toEqual([])
     expect(chart.colorScale.value.domain()).toEqual([0, 1])
+    expect(chart.colorScale.value(0)).toBe('#111111')
 
     data.value = [
       { x: 'Monday', y: 'Morning', value: 42 },
       { x: 'Tuesday', y: 'Morning', value: 42 },
     ]
-    expect(chart.colorScale.value.domain()).toEqual([42, 43])
-    expect(chart.cells.value.map((cell: HeatmapRect) => cell.binIndex)).toEqual([0, 0])
-    expect(chart.legendItems.value).toMatchObject([{ label: '42 - 42.5' }, { label: '42.5 - 43' }])
+    expect(chart.colorScale.value.domain()).toEqual([0, 42])
+    expect(chart.colorScale.value(0)).toBe('#111111')
+    expect(chart.colorScale.value(42)).toBe('#eeeeee')
+    expect(chart.cells.value.map((cell: HeatmapRect) => cell.binIndex)).toEqual([1, 1])
+    expect(chart.legendItems.value).toMatchObject([{ label: '0' }, { label: '>0 - 42' }])
 
     data.value = []
     expect(chart.cells.value).toEqual([])
     expect(chart.colorScale.value.domain()).toEqual([0, 1])
-    expect(chart.legendItems.value.map((item: HeatmapLegendItem) => item.range)).toEqual([[0, 0.5], [0.5, 1]])
+    expect(chart.legendItems.value.map((item: HeatmapLegendItem) => item.range)).toEqual([[0, 0], [0, 1]])
   })
 
-  it('assigns negative values, zero, thresholds, and endpoints to the matching legend bins', () => {
-    const chart = createHeatmap(ref([-3, -1, 0, 1, 3].map((value) => ({
+  it('reserves the first palette color for zero and assigns positive values to the matching legend bins', () => {
+    const chart = createHeatmap(ref([0, 0.001, 1, 2, 3].map((value) => ({
       x: String(value), y: 'Morning', value,
     }))), {
       colors: ref({
@@ -125,6 +128,9 @@ describe('useHeatmapChart', () => {
       }),
     })
 
+    expect(chart.colorScale.value.domain()).toEqual([0, 3])
+    expect(chart.colorScale.value(0)).toBe('#111111')
+    expect(chart.colorScale.value(0.001)).toBe('#777777')
     expect(chart.cells.value.map(({ color, binIndex }: HeatmapRect) => ({ color, binIndex }))).toEqual([
       { color: '#111111', binIndex: 0 },
       { color: '#777777', binIndex: 1 },
@@ -133,24 +139,38 @@ describe('useHeatmapChart', () => {
       { color: '#eeeeee', binIndex: 2 },
     ])
     expect(chart.legendItems.value).toEqual([
-      { label: '-3 - -1', color: '#111111', range: [-3, -1], binIndex: 0 },
-      { label: '-1 - 1', color: '#777777', range: [-1, 1], binIndex: 1 },
-      { label: '1 - 3', color: '#eeeeee', range: [1, 3], binIndex: 2 },
+      { label: '0', color: '#111111', range: [0, 0], binIndex: 0 },
+      { label: '>0 - 1.5', color: '#777777', range: [0, 1.5], binIndex: 1 },
+      { label: '1.5 - 3', color: '#eeeeee', range: [1.5, 3], binIndex: 2 },
+    ])
+  })
+
+  it('uses a distinct positive color when a custom palette only supplies the zero color', () => {
+    const chart = createHeatmap(ref([
+      { x: 'zero', y: 'Morning', value: 0 },
+      { x: 'positive', y: 'Morning', value: 1 },
+    ]), {
+      colors: ref({ light: ['#zero'], dark: ['#zero'] }),
+    })
+
+    expect(chart.cells.value.map((cell: HeatmapRect) => cell.color)).toEqual([
+      '#zero',
+      heatmapColors[1],
     ])
   })
 
   it.each([
-    { min: 0.02, max: 0.04, labels: ['0.02 - 0.03', '0.03 - 0.04'] },
-    { min: 10, max: 11, labels: ['10 - 10.5', '10.5 - 11'] },
+    { min: 0.02, max: 0.04, labels: ['>0 - 0.02', '0.02 - 0.04'] },
+    { min: 10, max: 11, labels: ['>0 - 5.5', '5.5 - 11'] },
   ])('formats fractional legend ranges without floating-point noise for $min to $max', ({ min, max, labels }) => {
     const chart = createHeatmap(ref([
       { x: 'Monday', y: 'Morning', value: min },
       { x: 'Tuesday', y: 'Morning', value: max },
     ]), {
-      colors: ref({ light: ['#111111', '#eeeeee'], dark: ['#111111', '#eeeeee'] }),
+      colors: ref({ light: ['#111111', '#777777', '#eeeeee'], dark: ['#111111', '#777777', '#eeeeee'] }),
     })
 
-    expect(chart.legendItems.value).toMatchObject(labels.map((label) => ({ label })))
+    expect(chart.legendItems.value.slice(1)).toMatchObject(labels.map((label) => ({ label })))
   })
 
   it('prefers local palettes over chart configuration and falls back safely for empty palettes in either theme', () => {

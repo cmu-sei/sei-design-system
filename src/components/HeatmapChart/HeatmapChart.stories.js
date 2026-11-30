@@ -1,5 +1,6 @@
 import SdsHeatmapChart from './HeatmapChart.vue';
 import SdsChartTooltipContent from '../ChartTooltip/ChartTooltipContent.vue';
+import { commitMonths, commitYears, monthlyCommitsHeatmap } from '../../docs/examples/heatmapDemoData';
 
 export default {
   title: 'Components/Data Visualization/Heatmap Chart',
@@ -33,18 +34,6 @@ export default {
   },
 };
 
-const commitYears = Array.from({ length: 6 }, (_, index) => String(2021 + index));
-const commitMonths = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
-const monthlyCommitsHeatmap = commitYears.flatMap((year) =>
-  commitMonths.map((month) => ({
-    x: month,
-    y: year,
-    value: Math.floor(Math.random() * 251),
-  })),
-);
 const commitMonthTickFormatter = (value) => String(value).slice(0, 3);
 
 const Template = (args) => ({
@@ -85,7 +74,7 @@ Default.args = {
 Default.parameters = {
   docs: {
     description: {
-      story: 'Generated monthly commit counts for 2021-2026, matching the reference guide. Month ticks use abbreviations; tooltips show the full month and year, a matching color swatch labelled commits, and the count. Sample values are regenerated when the story module loads.',
+      story: 'Generated monthly commit counts for 2021-2026, matching the reference guide. A few months, including January 2021, are fixed at zero to demonstrate the first palette color (gray-50 in light mode and blue-800 in dark mode); other values are regenerated when the story module loads. Month ticks use abbreviations; tooltips show the full month and year, a matching color swatch labelled commits, and the count.',
     },
   },
 };
