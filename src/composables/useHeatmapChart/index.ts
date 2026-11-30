@@ -47,7 +47,6 @@ export interface HeatmapAxisOptions {
 }
 
 export interface HeatmapLayoutOptions {
-  squareCells?: Ref<boolean | undefined> | ComputedRef<boolean | undefined>
   fixedCellSize?: number
   cellGap?: number
 }
@@ -99,28 +98,6 @@ export function useHeatmapChart(
   const xDomain = computed(() => toDomain(data.value.map((d) => d.x)))
   const yDomain = computed(() => toDomain(data.value.map((d) => d.y)))
 
-  const squareCells = computed(() => layoutOptions?.squareCells?.value ?? false)
-  
-  const resolvedPlotSize = computed(() => {
-    if (!squareCells.value) {
-      return {
-        width: innerWidth.value,
-        height: innerHeight.value,
-      }
-    }
-
-    const xCount = Math.max(1, xDomain.value.length)
-    const yCount = Math.max(1, yDomain.value.length)
-    const heightLimitedWidth = (innerHeight.value * xCount) / yCount
-    const width = Math.min(innerWidth.value, heightLimitedWidth)
-    const height = (width * yCount) / xCount
-
-    return {
-      width,
-      height
-    }
-  })
-
   const xScale = computed(() =>
     layoutOptions?.fixedCellSize
       ? scaleBand<string>()
@@ -129,12 +106,12 @@ export function useHeatmapChart(
         .paddingInner(xDomain.value.length > 1
           ? (layoutOptions.cellGap ?? 0) / (layoutOptions.fixedCellSize + (layoutOptions.cellGap ?? 0))
           : 0)
-      : scaleBand<string>().domain(xDomain.value).range([0, resolvedPlotSize.value.width]).padding(BAND_PADDING),
+      : scaleBand<string>().domain(xDomain.value).range([0, innerWidth.value]).padding(BAND_PADDING),
   )
 
   const yScale = computed(() => {
     if (!layoutOptions?.fixedCellSize) {
-      return scaleBand<string>().domain(yDomain.value).range([0, resolvedPlotSize.value.height]).padding(BAND_PADDING)
+      return scaleBand<string>().domain(yDomain.value).range([0, innerHeight.value]).padding(BAND_PADDING)
     }
     const gap = layoutOptions.cellGap ?? 0
     const gridHeight = heatmapGridSize(yDomain.value.length, layoutOptions.fixedCellSize, gap)
@@ -163,18 +140,12 @@ export function useHeatmapChart(
     data.value.map((cell) => {
       const bandWidth = xScale.value.bandwidth()
       const bandHeight = yScale.value.bandwidth()
-      const makeSquare = squareCells.value && !layoutOptions?.fixedCellSize
-      const side = makeSquare ? Math.min(bandWidth, bandHeight) : 0
-      const width = makeSquare ? side : bandWidth
-      const height = makeSquare ? side : bandHeight
-      const offsetX = makeSquare ? (bandWidth - width) / 2 : 0
-      const offsetY = makeSquare ? (bandHeight - height) / 2 : 0
       const color = colorScale.value(cell.value)
       return {
-        x: (xScale.value(cell.x) ?? 0) + offsetX,
-        y: (yScale.value(cell.y) ?? 0) + offsetY,
-        width,
-        height,
+        x: xScale.value(cell.x) ?? 0,
+        y: yScale.value(cell.y) ?? 0,
+        width: bandWidth,
+        height: bandHeight,
         color,
         binIndex: rangeIndex.value.get(color) ?? 0,
         data: cell

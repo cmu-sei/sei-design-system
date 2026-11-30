@@ -72,36 +72,24 @@ describe('useHeatmapChart', () => {
     expect(chart.cells.value.map((cell: HeatmapRect) => cell.data)).toEqual(data.value)
   })
 
-  it('fits square cells within either dimension and reacts to layout and size changes', () => {
+  it('uses the available plot dimensions and reacts to size changes', () => {
     const width = ref(300)
     const height = ref(100)
-    const squareCells = ref(false)
     const chart = createHeatmap(ref([
       { x: 'A', y: 'Morning', value: 0 },
       { x: 'B', y: 'Evening', value: 1 },
       { x: 'C', y: 'Morning', value: 2 },
-    ]), { width, height, layout: { squareCells } })
+    ]), { width, height })
 
     expect(chart.cells.value[0].width).toBeGreaterThan(chart.cells.value[0].height)
-
-    squareCells.value = true
-    expect(chart.xAxis.value.scale().range()).toEqual([0, 150])
+    expect(chart.xAxis.value.scale().range()).toEqual([0, 300])
     expect(chart.yAxis.value.scale().range()).toEqual([0, 100])
-    for (const cell of chart.cells.value) {
-      expect(cell.width).toBeCloseTo(cell.height)
-      expect(cell.x + cell.width).toBeLessThanOrEqual(150)
-      expect(cell.y + cell.height).toBeLessThanOrEqual(100)
-    }
 
     width.value = 90
     height.value = 300
     expect(chart.xAxis.value.scale().range()).toEqual([0, 90])
-    expect(chart.yAxis.value.scale().range()).toEqual([0, 60])
-    for (const cell of chart.cells.value) {
-      expect(cell.width).toBeCloseTo(cell.height)
-      expect(cell.x + cell.width).toBeLessThanOrEqual(90)
-      expect(cell.y + cell.height).toBeLessThanOrEqual(60)
-    }
+    expect(chart.yAxis.value.scale().range()).toEqual([0, 300])
+    expect(chart.cells.value[0].width).toBeLessThan(chart.cells.value[0].height)
   })
 
   it('keeps color ranges usable when data is empty or all values are equal', () => {

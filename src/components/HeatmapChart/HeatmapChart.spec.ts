@@ -34,7 +34,7 @@ describe('HeatmapChart', () => {
     vi.useRealTimers()
   })
 
-  it('keeps cells 32 pixels square with rounded corners as the data and layout change', async () => {
+  it('keeps cells 32 pixels square with rounded corners as the data changes', async () => {
     const wrapper = mount(HeatmapChart, {
       props: { data: [{ x: 'Monday', y: 'Morning', value: 0 }] },
       global: { stubs: { SdsBaseChart: BaseChartStub } },
@@ -47,7 +47,6 @@ describe('HeatmapChart', () => {
         { x: 'Monday', y: 'Morning', value: 0 },
         { x: 'Tuesday', y: 'Evening', value: 100 },
       ],
-      squareCells: true,
     })
 
     const cells = wrapper.findAll('rect')
@@ -71,7 +70,7 @@ describe('HeatmapChart', () => {
     })
 
     for (const width of [80, 600]) {
-      await wrapper.setProps({ width, squareCells: width === 600 })
+      await wrapper.setProps({ width })
       const cells = wrapper.findAll('rect')
       const x0 = Number(cells[0]?.attributes('x'))
       const x1 = Number(cells[1]?.attributes('x'))
