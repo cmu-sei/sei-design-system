@@ -8,17 +8,20 @@ import { BAND_PADDING } from '@/helpers/charts/constants'
 import { heatmapColors, heatmapColorsDark } from '@/helpers/charts/colors'
 import { scaleBand, scaleQuantize, max } from '@/lib/d3'
 
+/** A value at the intersection of two categorical axes. Negative values are not supported. */
 export interface HeatmapCell {
   x: string
   y: string
   value: number
 }
 
+/** Ordered palettes for each theme; the first color is reserved for zero. */
 export interface HeatmapColors {
   light: string[]
   dark: string[]
 }
 
+/** Positioned cell with its resolved color, legend bin, and original data. */
 export interface HeatmapRect {
   x: number
   y: number
@@ -29,16 +32,19 @@ export interface HeatmapRect {
   data: HeatmapCell
 }
 
+/** Cell data augmented with the color and legend bin used for display. */
 export interface HeatmapTooltipData extends HeatmapCell {
   color: string
   binIndex: number
 }
 
+/** Legend entry with its stable bin index and numeric range; zero has range [0, 0]. */
 export interface HeatmapLegendItem extends ChartLegendItem {
   binIndex: number
   range: [number, number]
 }
 
+/** Reactive tick filters and formatters; these do not filter cells or change category order. */
 export interface HeatmapAxisOptions {
   xTickFormatter?: Ref<((value: AxisDomain) => string) | undefined> | ComputedRef<((value: AxisDomain) => string) | undefined>
   xTickValues?: Ref<string[] | undefined> | ComputedRef<string[] | undefined>
@@ -46,6 +52,7 @@ export interface HeatmapAxisOptions {
   yTickValues?: Ref<string[] | undefined> | ComputedRef<string[] | undefined>
 }
 
+/** Optional fixed cell size and gap; without a fixed size, bands fill the available plot. */
 export interface HeatmapLayoutOptions {
   fixedCellSize?: number
   cellGap?: number
@@ -58,6 +65,13 @@ interface HeatmapColorScale {
   invertExtent: (color: string) => [number, number]
 }
 
+/**
+ * Calculates the span of equally sized cells with gaps only between cells.
+ * @param count - Number of cells.
+ * @param cellSize - Size of each cell.
+ * @param gap - Space between adjacent cells.
+ * @returns Grid span, or zero when there are no cells.
+ */
 export function heatmapGridSize(count: number, cellSize: number, gap: number): number {
   return count > 0 ? count * cellSize + (count - 1) * gap : 0
 }
@@ -76,6 +90,27 @@ function formatRangeValue(value: number): string {
     .replace(/(\.\d*[1-9])0+$/, '$1')
 }
 
+/**
+ * Derives reactive cell geometry, axes, colors, and legend entries for a categorical heatmap.
+ *
+ * Categories retain their first-seen order and sparse data remains sparse. Zero uses the first
+ * palette color exclusively; positive values are quantized across the remaining colors from zero
+ * to the data maximum. Negative values are not supported. The zero legend entry is included even
+ * when no cell has a zero value.
+ *
+ * Palette precedence is the local override, chart configuration, then theme defaults. An empty
+ * selected palette falls back to theme defaults; if no distinct positive color remains, a default
+ * positive color is used. With fixed-size cells, the grid is anchored to the bottom of the plot.
+ *
+ * @param data - Reactive nonnegative heatmap values and their x/y categories.
+ * @param innerWidth - Reactive available plot width.
+ * @param innerHeight - Reactive available plot height.
+ * @param colors - Optional reactive light and dark palette override.
+ * @param axisOptions - Optional reactive tick values and formatters for each axis.
+ * @param layoutOptions - Optional fixed cell size and gap.
+ * @returns Computed cells, x/y axis generators, legend items, and a color scale with domain,
+ * range, and inverse-extent accessors.
+ */
 export function useHeatmapChart(
   data: Ref<HeatmapCell[]> | ComputedRef<HeatmapCell[]>,
   innerWidth: Ref<number> | ComputedRef<number>,
