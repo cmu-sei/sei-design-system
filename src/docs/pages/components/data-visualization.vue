@@ -755,6 +755,9 @@
           Use the optional <code>x-axis-label</code> and <code>y-axis-label</code> props to name each
           dimension independently. For example, the horizontal chart below has only an x-axis title;
           leaving both props out removes the titles.
+          For percentage-point data, set <code>percentage-axis</code> to use a 0–100 value axis.
+          The axis expands if a value or stacked total exceeds 100; use a tick formatter such as
+          <code>formatPercent</code> to add percentage signs.
         </p>
 
         <!-- ─── Vertical - Single Series ─────────────────────────────────────── -->
@@ -768,6 +771,7 @@
             :data="browserShare2025"
             :y-tick-formatter="formatPercent"
             :tooltip-value-format="formatPercent"
+            percentage-axis
             animate
             show-tooltip
             title="Browser Market Share - Desktop, 2025 (Vertical)"
@@ -789,6 +793,7 @@
             :data="sortByProperty(browserShare2025, 'value', 'desc')"
             :x-tick-formatter="formatPercent"
             :tooltip-value-format="formatPercent"
+            percentage-axis
             orientation="horizontal"
             show-tooltip
             title="Browser Market Share - Desktop, 2025 (Horizontal)"
@@ -810,6 +815,7 @@
             :data="sortByProperty(browserShare2025LongLabels, 'value', 'desc')"
             :x-tick-formatter="formatPercent"
             :tooltip-value-format="formatPercent"
+            percentage-axis
             orientation="horizontal"
             show-tooltip
             title="Browser Market Share - Desktop, 2025 (Long Labels)"
@@ -832,6 +838,7 @@
             :data="browserShareByYearSeries"
             :y-tick-formatter="formatPercent"
             :tooltip-value-format="formatPercent"
+            percentage-axis
             mode="grouped"
             show-tooltip
             show-legend
@@ -854,6 +861,7 @@
             :data="browserShareBySeries"
             :y-tick-formatter="formatPercent"
             :tooltip-value-format="formatPercent"
+            percentage-axis
             mode="stacked"
             show-tooltip
             show-legend
@@ -877,6 +885,7 @@
             :data="browserShareBySeries"
             :x-tick-formatter="formatPercent"
             :tooltip-value-format="formatPercent"
+            percentage-axis
             mode="grouped"
             orientation="horizontal"
             show-tooltip
@@ -900,6 +909,7 @@
             :data="browserShareBySeries"
             :x-tick-formatter="formatPercent"
             :tooltip-value-format="formatPercent"
+            percentage-axis
             orientation="horizontal"
             mode="stacked"
             show-tooltip
@@ -924,6 +934,7 @@
             :y-tick-formatter="formatPercent"
             :tooltip-value-format="formatPercent"
             :aspect-ratio="16 / 9"
+            percentage-axis
             show-tooltip
             title="Browser Market Share 2025 - 16:9 Aspect Ratio"
             x-axis-label="Browser"
@@ -944,6 +955,7 @@
             :data="browserShare2025CustomColor"
             :y-tick-formatter="formatPercent"
             :tooltip-value-format="formatPercent"
+            percentage-axis
             show-tooltip
             title="Browser Market Share 2025 - Custom Color"
             x-axis-label="Browser"
@@ -964,6 +976,7 @@
             :data="browserShareBySeriesBrandColors"
             :y-tick-formatter="formatPercent"
             :tooltip-value-format="formatPercent"
+            percentage-axis
             mode="grouped"
             show-tooltip
             show-legend

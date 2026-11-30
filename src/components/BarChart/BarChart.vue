@@ -172,6 +172,8 @@ interface BarChartProps {
   yTickFormatter?: string | ((value: number) => string)
   /** D3 format string or function for tooltip values; defaults to the active value-axis tick formatter. */
   tooltipValueFormat?: string | ((value: number) => string)
+  /** Uses a 0–100 value axis for percentage-point data, expanding when values or stacked totals exceed 100. Does not format labels. @default false */
+  percentageAxis?: boolean
   /** Animates bar dimensions when the plot first receives a width and when the data reference changes. @default false */
   animate?: boolean
   /** Whether to display the legend. @default false */
@@ -201,6 +203,7 @@ const props = withDefaults(defineProps<BarChartProps>(), {
   xTickFormatter: '~s',
   yTickFormatter: '~s',
   tooltipValueFormat: undefined,
+  percentageAxis: false,
   animate: false,
   showLegend: false,
   legendOrientation: 'horizontal',
@@ -262,6 +265,7 @@ const { bars, xAxis, yAxis, legendItems, categoryScale, gridLines } = useBarChar
   innerHeightRef,
   xTickFormatterRef,
   yTickFormatterRef,
+  computed(() => props.percentageAxis),
 )
 const hasDistinctColors = computed(() => hasMultipleColors(bars.value))
 const hoveredCategoryLabel = ref<string | null>(null)

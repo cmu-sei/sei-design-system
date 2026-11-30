@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { describe, expect, it } from 'vitest'
+import { formatPercent } from '@/helpers/charts'
 import Component from './BarChart.vue'
 
 const BaseChartStub = {
@@ -17,6 +18,73 @@ const BaseChartStub = {
 }
 
 describe('BarChart', () => {
+  it.each([
+    { orientation: 'vertical' as const, axis: 'yAxis', line: 'y1', edge: 0 },
+    { orientation: 'horizontal' as const, axis: 'xAxis', line: 'x1', edge: 400 },
+  ])('uses a 0–100 percentage axis for $orientation bars and stacked totals', async ({
+    orientation, axis, line, edge,
+  }) => {
+    const wrapper = mount(Component, {
+      props: {
+        data: [{ label: 'First', value: 65.8 }],
+        orientation,
+        percentageAxis: true,
+        xTickFormatter: formatPercent,
+        yTickFormatter: formatPercent,
+        margin: { top: 20, right: 20, bottom: 40, left: 60 },
+      },
+      global: { stubs: { SdsBaseChart: BaseChartStub } },
+    })
+    const chart = wrapper.findComponent(BaseChartStub)
+    const checkAxis = () => {
+      const valueAxis = chart.props(axis)
+      const scale = valueAxis.scale()
+      expect(scale.domain()).toEqual([0, 100])
+      expect(scale.ticks(...valueAxis.tickArguments())).toContain(100)
+      expect(valueAxis.tickFormat()(100)).toBe('100%')
+      expect(wrapper.findAll('line').map((grid) => Number(grid.attributes(line)))).toContain(edge)
+    }
+
+    checkAxis()
+    await wrapper.setProps({
+      mode: 'stacked',
+      data: [66.9, 18.2, 3.4, 3.7, 7.8].map((value, index) => ({
+        label: `Series ${index}`, data: [{ label: 'First', value }],
+      })),
+    })
+    checkAxis()
+  })
+
+  it('expands a percentage axis for values above 100 and preserves automatic scaling when disabled', async () => {
+    const wrapper = mount(Component, {
+      props: {
+        data: [{ label: 'First', value: 65 }],
+        percentageAxis: true,
+        margin: { top: 20, right: 20, bottom: 40, left: 60 },
+      },
+      global: { stubs: { SdsBaseChart: BaseChartStub } },
+    })
+    const valueScale = () => wrapper.findComponent(BaseChartStub).props('yAxis').scale()
+    expect(valueScale().domain()).toEqual([0, 100])
+
+    await wrapper.setProps({ data: [{ label: 'First', value: 120 }] })
+    expect(valueScale().domain()[1]).toBeGreaterThanOrEqual(120)
+    expect(Number(wrapper.get('rect[role="img"]').attributes('y'))).toBeGreaterThanOrEqual(0)
+
+    await wrapper.setProps({
+      mode: 'stacked',
+      data: [
+        { label: 'A', data: [{ label: 'First', value: 80 }] },
+        { label: 'B', data: [{ label: 'First', value: 30 }] },
+      ],
+    })
+    expect(valueScale().domain()[1]).toBeGreaterThanOrEqual(110)
+    expect(wrapper.findAll('rect[role="img"]').every((bar) => Number(bar.attributes('y')) >= 0)).toBe(true)
+
+    await wrapper.setProps({ data: [{ label: 'First', value: 65 }], mode: 'grouped', percentageAxis: false })
+    expect(valueScale().domain()[1]).toBeLessThan(100)
+  })
+
   it.each(['vertical', 'horizontal'] as const)(
     'renders %s bars and axes without grid lines when showGrid is false',
     async (orientation) => {

@@ -260,6 +260,7 @@ const Template = (args) => ({
 export const Default = Template.bind({})
 Default.args = {
   data: browserShare2025,
+  percentageAxis: true,
   orientation: 'vertical',
   mode: 'grouped',
   height: 360,
@@ -309,6 +310,7 @@ XAxisLabelOnly.parameters = {
 export const Horizontal = Template.bind({})
 Horizontal.args = {
   data: sortByProperty(browserShare2025, 'value', 'desc'),
+  percentageAxis: true,
   orientation: 'horizontal',
   showTooltip: true,
   title: 'Browser Market Share - Desktop, 2025 (Horizontal)',
@@ -320,6 +322,7 @@ Horizontal.args = {
 export const HorizontalLongLabels = Template.bind({})
 HorizontalLongLabels.args = {
   data: sortByProperty(browserShare2025LongLabels, 'value', 'desc'),
+  percentageAxis: true,
   orientation: 'horizontal',
   showTooltip: true,
   title: 'Browser Market Share - Desktop, 2025 (Long Labels)',
@@ -331,6 +334,7 @@ HorizontalLongLabels.args = {
 export const VerticalMultiSeriesGrouped = Template.bind({})
 VerticalMultiSeriesGrouped.args = {
   data: browserShareByYearSeries,
+  percentageAxis: true,
   orientation: 'vertical',
   mode: 'grouped',
   showLegend: true,
@@ -345,6 +349,7 @@ VerticalMultiSeriesGrouped.args = {
 export const VerticalMultiSeriesStacked = Template.bind({})
 VerticalMultiSeriesStacked.args = {
   data: browserShareBySeries,
+  percentageAxis: true,
   orientation: 'vertical',
   mode: 'stacked',
   showLegend: true,
@@ -359,6 +364,7 @@ VerticalMultiSeriesStacked.args = {
 export const HorizontalMultiSeriesGrouped = Template.bind({})
 HorizontalMultiSeriesGrouped.args = {
   data: browserShareBySeries,
+  percentageAxis: true,
   height: 720,
   orientation: 'horizontal',
   mode: 'grouped',
@@ -374,6 +380,7 @@ HorizontalMultiSeriesGrouped.args = {
 export const HorizontalMultiSeriesStacked = Template.bind({})
 HorizontalMultiSeriesStacked.args = {
   data: browserShareBySeries,
+  percentageAxis: true,
   orientation: 'horizontal',
   mode: 'stacked',
   showLegend: true,
@@ -388,6 +395,7 @@ HorizontalMultiSeriesStacked.args = {
 export const SingleSeriesCustomColor = Template.bind({})
 SingleSeriesCustomColor.args = {
   data: browserShare2025CustomColor,
+  percentageAxis: true,
   orientation: 'vertical',
   showTooltip: true,
   title: 'Browser Market Share 2025 - Custom Color',
@@ -399,6 +407,7 @@ SingleSeriesCustomColor.args = {
 export const MultiSeriesBrandColors = Template.bind({})
 MultiSeriesBrandColors.args = {
   data: browserShareBySeriesBrandColors,
+  percentageAxis: true,
   orientation: 'vertical',
   mode: 'grouped',
   showLegend: true,
@@ -413,6 +422,7 @@ MultiSeriesBrandColors.args = {
 export const ResponsiveAspectRatio = Template.bind({})
 ResponsiveAspectRatio.args = {
   data: browserShare2025,
+  percentageAxis: true,
   aspectRatio: 16 / 9,
   showTooltip: true,
   title: 'Browser Market Share 2025 - 16:9 Aspect Ratio',
