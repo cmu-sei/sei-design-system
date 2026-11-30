@@ -5,11 +5,14 @@ import Component from './BarChart.vue'
 
 const BaseChartStub = {
   name: 'BaseChart',
-  props: ['xAxis', 'yAxis', 'xAxisLabel', 'yAxisLabel'],
+  props: ['xAxis', 'yAxis', 'xAxisLabel', 'yAxisLabel', 'tooltipVisible'],
   template: `
-    <svg>
-      <slot :inner-width="400" :inner-height="300" :container-width="480" />
-    </svg>
+    <div>
+      <svg>
+        <slot :inner-width="400" :inner-height="300" :container-width="480" />
+      </svg>
+      <slot v-if="tooltipVisible" name="tooltip" />
+    </div>
   `,
 }
 
@@ -40,7 +43,7 @@ describe('BarChart', () => {
   it.each([
     { orientation: 'vertical' as const, categoryAxis: 'x', plotSize: 400, otherSize: 300 },
     { orientation: 'horizontal' as const, categoryAxis: 'y', plotSize: 300, otherSize: 400 },
-  ])('shows a consistent translucent category background on $orientation bar hover', async ({
+  ])('highlights the hovered $orientation category across the plot', async ({
     orientation,
     categoryAxis,
     plotSize,
@@ -73,7 +76,9 @@ describe('BarChart', () => {
       expect.arrayContaining(['fill-gray-100/50', 'dark:fill-gray-900/50']),
     )
 
-    await bars.at(-1)!.trigger('mouseenter')
+    const targets = wrapper.findAll('[data-id="sds-bar-chart-hover-target"]')
+    expect(targets).toHaveLength(2)
+    await targets[1]?.trigger('mouseenter')
     const lastBackground = wrapper.find('[data-id="sds-bar-chart-hover-background"]')
     const lastStart = Number(lastBackground.attributes(categoryAxis))
     const lastSize = Number(lastBackground.attributes(categoryAxis === 'x' ? 'width' : 'height'))
@@ -82,9 +87,80 @@ describe('BarChart', () => {
     expect(lastEndInset).toBeCloseTo(firstStart)
     expect(lastSize).toBeCloseTo(firstSize)
 
-    await wrapper.trigger('mouseleave')
+    await targets[0]?.trigger('mousemove')
+    expect(Number(wrapper.get('[data-id="sds-bar-chart-hover-background"]').attributes(categoryAxis))).toBeCloseTo(firstStart)
+
+    await wrapper.get('g').trigger('mouseleave')
     expect(wrapper.find('[data-id="sds-bar-chart-hover-background"]').exists()).toBe(false)
     wrapper.unmount()
+  })
+
+  it.each([
+    { orientation: 'vertical' as const, axis: 'x', size: 'width', plotSize: 400 },
+    { orientation: 'horizontal' as const, axis: 'y', size: 'height', plotSize: 300 },
+  ])('keeps $orientation category highlights symmetric for single, grouped, and stacked bars', async ({
+    orientation, axis, size, plotSize,
+  }) => {
+    const data = [
+      { label: 'First', value: 20 },
+      { label: 'Middle', value: 40 },
+      { label: 'Last', value: 60 },
+    ]
+    const wrapper = mount(Component, {
+      props: {
+        data,
+        orientation,
+        showTooltip: false,
+        margin: { top: 20, right: 20, bottom: 40, left: 60 },
+      },
+      global: { stubs: { SdsBaseChart: BaseChartStub } },
+    })
+
+    for (const mode of ['single', 'grouped', 'stacked'] as const) {
+      await wrapper.setProps(mode === 'single'
+        ? { data, mode: 'grouped' }
+        : { data: [{ label: 'A', data }, { label: 'B', data }], mode })
+
+      const targets = wrapper.findAll('[data-id="sds-bar-chart-hover-target"]')
+      expect(Number(targets[0]?.attributes(axis))).toBe(0)
+      expect(Number(targets[2]?.attributes(axis)) + Number(targets[2]?.attributes(size))).toBeCloseTo(plotSize)
+
+      const widths: number[] = []
+      for (const [index, item] of data.entries()) {
+        await targets[index]?.trigger('mouseenter')
+        const background = wrapper.get('[data-id="sds-bar-chart-hover-background"]')
+        const start = Number(background.attributes(axis))
+        const width = Number(background.attributes(size))
+        widths.push(width)
+        const bars = wrapper.findAll('rect[role="img"]').filter((bar) => bar.attributes('aria-label')?.startsWith(`${item.label}:`) || bar.attributes('aria-label')?.startsWith(`${item.label} –`))
+        expect(bars.length).toBeGreaterThan(0)
+        const barStart = Math.min(...bars.map((bar) => Number(bar.attributes(axis))))
+        const barEnd = Math.max(...bars.map((bar) => Number(bar.attributes(axis)) + Number(bar.attributes(size))))
+        expect(barStart - start).toBeCloseTo(start + width - barEnd)
+      }
+      expect(widths[0]).toBeCloseTo(widths[1] ?? 0)
+      expect(widths[2]).toBeCloseTo(widths[1] ?? 0)
+    }
+  })
+
+  it('keeps bar tooltips unchanged when moving into empty plot space', async () => {
+    const wrapper = mount(Component, {
+      props: {
+        data: [{ label: 'First', value: 20 }, { label: 'Second', value: 80 }],
+        margin: { top: 20, right: 20, bottom: 40, left: 60 },
+      },
+      slots: { tooltip: '<template #tooltip="{ data }"><output>{{ data.label }}: {{ data.value }}</output></template>' },
+      global: { stubs: { SdsBaseChart: BaseChartStub } },
+    })
+
+    const targets = wrapper.findAll('[data-id="sds-bar-chart-hover-target"]')
+    await targets[0]?.trigger('mouseenter')
+    expect(wrapper.find('output').exists()).toBe(false)
+
+    await wrapper.get('rect[role="img"]').trigger('mouseenter')
+    expect(wrapper.get('output').text()).toBe('First: 20')
+    await targets[1]?.trigger('mouseenter')
+    expect(wrapper.get('output').text()).toBe('First: 20')
   })
 
   it('renders horizontal grid lines at value ticks behind vertical bars', async () => {
@@ -109,7 +185,8 @@ describe('BarChart', () => {
     expect(lines[0]!.classes()).toEqual(expect.arrayContaining(['text-gray-100', 'dark:text-gray-900']))
 
     const group = wrapper.find('g')
-    expect(group.element.firstElementChild?.tagName.toLowerCase()).toBe('line')
+    expect(group.element.querySelector('line')?.compareDocumentPosition(group.get('rect[role="img"]').element))
+      .toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     wrapper.unmount()
   })
 
