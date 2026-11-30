@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { formatPercent } from '@/helpers/charts'
 import Component from './BarChart.vue'
 
@@ -17,7 +17,59 @@ const BaseChartStub = {
   `,
 }
 
+const ChartAxisStub = {
+  name: 'SdsChartAxis',
+  props: ['orientation', 'axis'],
+  template: '<g class="sds-chart-axis"><path class="domain"/><g class="tick"><line/><text>{{ orientation }}</text></g></g>',
+}
+
 describe('BarChart', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  it.each([
+    { orientation: 'vertical' as const, gridId: 'sds-grid-line-y' },
+    { orientation: 'horizontal' as const, gridId: 'sds-grid-line-x' },
+  ])('hides axis lines and tick marks while retaining labels and $orientation grid lines', async ({ orientation, gridId }) => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(480)
+    vi.stubGlobal('ResizeObserver', class {
+      observe() {}
+      disconnect() {}
+    })
+    const wrapper = mount(Component, {
+      props: {
+        data: [{ label: 'First', value: 20 }, { label: 'Second', value: 80 }],
+        orientation,
+        margin: { top: 20, right: 20, bottom: 40, left: 60 },
+      },
+      global: { stubs: { SdsChartAxis: ChartAxisStub } },
+    })
+    await nextTick()
+
+    const svg = wrapper.get('svg')
+    expect(svg.classes()).toContain('[&_.sds-chart-axis_.domain]:hidden')
+    expect(svg.classes()).toContain('[&_.sds-chart-axis_.tick_line]:hidden')
+    expect(svg.findAll('.sds-chart-axis .domain')).toHaveLength(2)
+    expect(svg.findAll('.sds-chart-axis .tick line')).toHaveLength(2)
+    expect(svg.findAll('.sds-chart-axis .tick text').map((label) => label.text())).toEqual(['x', 'y'])
+    expect(svg.findAll(`[data-id="${gridId}"]`).length).toBeGreaterThan(1)
+    const axes = wrapper.findAllComponents(ChartAxisStub)
+    expect(axes).toHaveLength(2)
+    for (const axis of axes) {
+      expect(axis.props('axis').tickSizeInner()).toBe(0)
+    }
+
+    await wrapper.setProps({ showGrid: false, data: [{ label: 'Updated', value: 50 }] })
+    expect(svg.findAll(`[data-id="${gridId}"]`)).toHaveLength(0)
+    expect(svg.findAll('.sds-chart-axis .tick line')).toHaveLength(2)
+    for (const axis of axes) {
+      expect(axis.props('axis').tickSizeInner()).toBe(0)
+    }
+    wrapper.unmount()
+  })
+
   it.each([
     { orientation: 'vertical' as const, axis: 'yAxis', line: 'y1', edge: 0 },
     { orientation: 'horizontal' as const, axis: 'xAxis', line: 'x1', edge: 400 },

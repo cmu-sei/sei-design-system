@@ -5,6 +5,7 @@
   >
     <BaseChart
       v-model:hovered-index="hoveredIndex"
+      class="[&_.sds-chart-axis_.domain]:hidden [&_.sds-chart-axis_.tick_line]:hidden"
       :height="props.height"
       :aspect-ratio="props.aspectRatio"
       :margin="resolvedMargin"
@@ -20,8 +21,8 @@
       :tooltip-visible="props.showTooltip ? tooltip.visible.value : undefined"
       :tooltip-x="tooltip.x.value"
       :tooltip-y="tooltip.y.value"
-      :x-axis="xAxis"
-      :y-axis="yAxis"
+      :x-axis="xAxisWithoutTicks"
+      :y-axis="yAxisWithoutTicks"
     >
       <template #default="{ innerWidth, innerHeight, containerWidth }">
         <g
@@ -267,6 +268,8 @@ const { bars, xAxis, yAxis, legendItems, categoryScale, gridLines } = useBarChar
   yTickFormatterRef,
   computed(() => props.percentageAxis),
 )
+const xAxisWithoutTicks = computed(() => xAxis.value.tickSizeInner(0))
+const yAxisWithoutTicks = computed(() => yAxis.value.tickSizeInner(0))
 const hasDistinctColors = computed(() => hasMultipleColors(bars.value))
 const hoveredCategoryLabel = ref<string | null>(null)
 /** Equal-width category highlights centered on the category bands. */
