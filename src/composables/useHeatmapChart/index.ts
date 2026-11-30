@@ -196,6 +196,7 @@ export function useHeatmapChart(
     computed(() => axisOptions?.yTickValues?.value)
   )
 
+  // The zero swatch is always included for now; filter it here if the legend should only show observed values.
   const legendItems = computed<HeatmapLegendItem[]>(() =>
     rangeColors.value.map((color, i) => {
       const [start, end] = colorScale.value.invertExtent(color)
