@@ -753,18 +753,15 @@
           detects the data shape automatically. Use <code>mode="stacked"</code> to stack bars instead of
           grouping them.
           Use the optional <code>x-axis-label</code> and <code>y-axis-label</code> props to name each
-          dimension independently. For example, the horizontal chart below has only an x-axis title;
-          leaving both props out removes the titles.
+          dimension independently; leaving both props out removes the titles.
           For percentage-point data, set <code>percentage-axis</code> to use a 0–100 value axis.
           The axis expands if a value or stacked total exceeds 100; use a tick formatter such as
           <code>formatPercent</code> to add percentage signs.
         </p>
 
-        <!-- ─── Vertical - Single Series ─────────────────────────────────────── -->
-        <h3>Vertical - Single Series</h3>
+        <h3>Column Chart</h3>
         <p>
-          A single-series bar chart using <code>:data</code>. Each bar is colored by position from the
-          default palette.
+          A single-series bar chart using <code>:data</code>, with a uniform default bar color.
         </p>
         <div class="not-prose mt-6 max-w-3xl">
           <SdsBarChart
@@ -780,81 +777,11 @@
           />
         </div>
 
-        <!-- ─── Horizontal - Single Series ───────────────────────────────────── -->
         <h3 class="mt-10">
-          Horizontal - Single Series
+          Stacked Column Chart
         </h3>
         <p>
-          Set <code>orientation="horizontal"</code> to flip the chart. Category labels appear on the
-          y-axis; values extend left-to-right.
-        </p>
-        <div class="not-prose mt-6 max-w-3xl">
-          <SdsBarChart
-            :data="sortByProperty(browserShare2025, 'value', 'desc')"
-            :x-tick-formatter="formatPercent"
-            :tooltip-value-format="formatPercent"
-            percentage-axis
-            orientation="horizontal"
-            show-tooltip
-            title="Browser Market Share - Desktop, 2025 (Horizontal)"
-            x-axis-label="Percentage"
-          />
-        </div>
-
-        <!-- ─── Horizontal - Long Y-Axis Labels ─────────────────────────────── -->
-        <h3 class="mt-10">
-          Horizontal - Long Y-Axis Labels
-        </h3>
-        <p>
-          When category labels are long, a horizontal chart paired with
-          <code>orientation="horizontal"</code> wraps them automatically rather than truncating. Labels
-          are given descriptive engine or vendor names to stress-test the y-axis.
-        </p>
-        <div class="not-prose mt-6">
-          <SdsBarChart
-            :data="sortByProperty(browserShare2025LongLabels, 'value', 'desc')"
-            :x-tick-formatter="formatPercent"
-            :tooltip-value-format="formatPercent"
-            percentage-axis
-            orientation="horizontal"
-            show-tooltip
-            title="Browser Market Share - Desktop, 2025 (Long Labels)"
-            x-axis-label="Percentage"
-            y-axis-label="Browser"
-          />
-        </div>
-
-        <!-- ─── Vertical - Grouped ────────────────────────────────────────────── -->
-        <h3 class="mt-10">
-          Vertical - Grouped
-        </h3>
-        <p>
-          Use <code>mode="grouped"</code> for multi-series data. Here, each browser is an x-axis
-          category, and the grouped bars represent years (2020-2025). This view makes it easy to see how
-          each browser's market share evolved over time.
-        </p>
-        <div class="not-prose mt-6">
-          <SdsBarChart
-            :data="browserShareByYearSeries"
-            :y-tick-formatter="formatPercent"
-            :tooltip-value-format="formatPercent"
-            percentage-axis
-            mode="grouped"
-            show-tooltip
-            show-legend
-            title="Browser Market Share by Year - Vertical Grouped (Years as Series)"
-            x-axis-label="Browser"
-            y-axis-label="Percentage"
-          />
-        </div>
-
-        <!-- ─── Vertical - Stacked ────────────────────────────────────────────── -->
-        <h3 class="mt-10">
-          Vertical - Stacked
-        </h3>
-        <p>
-          Set <code>mode="stacked"</code> to stack year segments on top of one another, making totals
-          easy to compare while preserving per-year contributions.
+          Set <code>mode="stacked"</code> to show each browser's share as part of the total for each year.
         </p>
         <div class="not-prose mt-6">
           <SdsBarChart
@@ -871,117 +798,23 @@
           />
         </div>
 
-        <!-- ─── Horizontal - Grouped ─────────────────────────────────────────── -->
         <h3 class="mt-10">
-          Horizontal - Grouped
+          Grouped Column Chart
         </h3>
         <p>
-          Combine <code>orientation="horizontal"</code> with the default <code>mode="grouped"</code>.
-          Category labels on the left scale naturally with longer browser names.
+          Use <code>mode="grouped"</code> to compare each browser's market share across years.
         </p>
         <div class="not-prose mt-6">
           <SdsBarChart
-            :height="720"
-            :data="browserShareBySeries"
-            :x-tick-formatter="formatPercent"
-            :tooltip-value-format="formatPercent"
-            percentage-axis
-            mode="grouped"
-            orientation="horizontal"
-            show-tooltip
-            show-legend
-            title="Browser Market Share by Year - Horizontal Grouped"
-            x-axis-label="Percentage"
-            y-axis-label="Browser"
-          />
-        </div>
-
-        <!-- ─── Horizontal - Stacked ─────────────────────────────────────────── -->
-        <h3 class="mt-10">
-          Horizontal - Stacked
-        </h3>
-        <p>
-          Combine <code>orientation="horizontal"</code> with <code>mode="stacked"</code> for a
-          part-to-whole view across browsers.
-        </p>
-        <div class="not-prose mt-6">
-          <SdsBarChart
-            :data="browserShareBySeries"
-            :x-tick-formatter="formatPercent"
-            :tooltip-value-format="formatPercent"
-            percentage-axis
-            orientation="horizontal"
-            mode="stacked"
-            show-tooltip
-            show-legend
-            title="Browser Market Share by Year - Horizontal Stacked"
-            x-axis-label="Percentage"
-            y-axis-label="Browser"
-          />
-        </div>
-
-        <!-- ─── Responsive aspect ratio ──────────────────────────────────────── -->
-        <h3 class="mt-10">
-          Responsive aspect ratio
-        </h3>
-        <p>
-          Omit <code>height</code> and pass <code>aspect-ratio</code> instead. The chart derives its
-          height from <code>containerWidth / aspectRatio</code> and updates on resize.
-        </p>
-        <div class="not-prose mt-6">
-          <SdsBarChart
-            :data="browserShare2025"
-            :y-tick-formatter="formatPercent"
-            :tooltip-value-format="formatPercent"
-            :aspect-ratio="16 / 9"
-            percentage-axis
-            show-tooltip
-            title="Browser Market Share 2025 - 16:9 Aspect Ratio"
-            x-axis-label="Browser"
-            y-axis-label="Percentage"
-          />
-        </div>
-
-        <!-- ─── Single series - custom color ────────────────────────────────── -->
-        <h3 class="mt-10">
-          Single series - custom color
-        </h3>
-        <p>
-          Set <code>color</code> on each item in the <code>:data</code> array to override the default
-          uniform bar color for single-series charts.
-        </p>
-        <div class="not-prose mt-6 max-w-3xl">
-          <SdsBarChart
-            :data="browserShare2025CustomColor"
-            :y-tick-formatter="formatPercent"
-            :tooltip-value-format="formatPercent"
-            percentage-axis
-            show-tooltip
-            title="Browser Market Share 2025 - Custom Color"
-            x-axis-label="Browser"
-            y-axis-label="Percentage"
-          />
-        </div>
-
-        <!-- ─── Multi series - per-series color override ─────────────────────── -->
-        <h3 class="mt-10">
-          Multi series - per-series color override
-        </h3>
-        <p>
-          Each series in the <code>:data</code> array can include a <code>color</code> property to
-          override the default palette. Colors are defined at the data level, not as a separate prop.
-        </p>
-        <div class="not-prose mt-6">
-          <SdsBarChart
-            :data="browserShareBySeriesBrandColors"
+            :data="browserShareByYearSeries"
             :y-tick-formatter="formatPercent"
             :tooltip-value-format="formatPercent"
             percentage-axis
             mode="grouped"
             show-tooltip
             show-legend
-            title="Browser Market Share by Year - Per-Series Brand Colors"
-            x-axis-label="Year"
+            title="Browser Market Share by Year - Vertical Grouped (Years as Series)"
+            x-axis-label="Browser"
             y-axis-label="Percentage"
           />
         </div>
@@ -1820,7 +1653,7 @@ import SdsHeatmapChart from '@/components/HeatmapChart/HeatmapChart.vue'
 import SdsLink from '@/components/Link/Link.vue';
 import SdsLineChart from '@/components/LineChart/LineChart.vue'
 import SdsPieChart from '@/components/PieChart/PieChart.vue';
-import { formatPercent, sortByProperty } from '@/helpers/charts'
+import { formatPercent } from '@/helpers/charts'
 
 const datapointModelValue = ref(1451)
 
@@ -1845,24 +1678,6 @@ const browserShare2025: BarItem[] = [
   { label: 'Edge', value: 5.0 },
   { label: 'Firefox', value: 2.7 },
   { label: 'Others', value: 8.3 },
-]
-
-// ── Single-series with long descriptive labels (for y-axis wrapping demo) ─────
-const browserShare2025LongLabels: BarItem[] = [
-  { label: 'Google Chrome - Blink Rendering Engine', value: 65.8 },
-  { label: 'Apple Safari - WebKit Rendering Engine', value: 18.2 },
-  { label: 'Microsoft Edge - Chromium-based Browser', value: 5.0 },
-  { label: 'Mozilla Firefox - Gecko Rendering Engine', value: 2.7 },
-  { label: 'Opera, Samsung Internet & Other Browsers', value: 8.3 },
-]
-
-// ── Single-series with custom uniform color ──────────────────────────────────
-const browserShare2025CustomColor: BarItem[] = [
-  { label: 'Chrome', value: 65.8, color: { light: '#e15759', dark: '#f0a0a1' } },
-  { label: 'Safari', value: 18.2, color: { light: '#e15759', dark: '#f0a0a1' } },
-  { label: 'Edge', value: 5.0, color: { light: '#e15759', dark: '#f0a0a1' } },
-  { label: 'Firefox', value: 2.7, color: { light: '#e15759', dark: '#f0a0a1' } },
-  { label: 'Others', value: 8.3, color: { light: '#e15759', dark: '#f0a0a1' } },
 ]
 
 // ── Multi-series: per-browser share across 2020 – 2025 ────────────────────────
@@ -1953,70 +1768,6 @@ const browserShareByYearSeries = (() => {
     }),
   })) as BarSeries[]
 })()
-
-// ── Multi-series with per-series brand colors ─────────────────────────────────
-const browserShareBySeriesBrandColors: BarSeries[] = [
-  {
-    label: 'Chrome',
-    color: { light: '#4e79a7', dark: '#7fb3d3' },
-    data: [
-      { label: '2020', value: 68.3 },
-      { label: '2021', value: 66.9 },
-      { label: '2022', value: 65.1 },
-      { label: '2023', value: 63.5 },
-      { label: '2024', value: 65.2 },
-      { label: '2025', value: 65.8 },
-    ],
-  },
-  {
-    label: 'Safari',
-    color: { light: '#f28e2b', dark: '#f7b97e' },
-    data: [
-      { label: '2020', value: 16.9 },
-      { label: '2021', value: 18.2 },
-      { label: '2022', value: 18.8 },
-      { label: '2023', value: 19.9 },
-      { label: '2024', value: 18.5 },
-      { label: '2025', value: 18.2 },
-    ],
-  },
-  {
-    label: 'Edge',
-    color: { light: '#e15759', dark: '#f0a0a1' },
-    data: [
-      { label: '2020', value: 3.1 },
-      { label: '2021', value: 3.4 },
-      { label: '2022', value: 3.9 },
-      { label: '2023', value: 4.6 },
-      { label: '2024', value: 5.1 },
-      { label: '2025', value: 5.0 },
-    ],
-  },
-  {
-    label: 'Firefox',
-    color: { light: '#76b7b2', dark: '#aad5d2' },
-    data: [
-      { label: '2020', value: 4.1 },
-      { label: '2021', value: 3.7 },
-      { label: '2022', value: 3.2 },
-      { label: '2023', value: 2.9 },
-      { label: '2024', value: 2.8 },
-      { label: '2025', value: 2.7 },
-    ],
-  },
-  {
-    label: 'Others',
-    color: { light: '#59a14f', dark: '#96c990' },
-    data: [
-      { label: '2020', value: 7.6 },
-      { label: '2021', value: 7.8 },
-      { label: '2022', value: 9.0 },
-      { label: '2023', value: 9.1 },
-      { label: '2024', value: 8.4 },
-      { label: '2025', value: 8.3 },
-    ],
-  },
-]
 
 /**
  * Line Chart(s)
