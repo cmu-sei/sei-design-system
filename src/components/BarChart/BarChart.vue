@@ -5,7 +5,6 @@
   >
     <BaseChart
       v-model:hovered-index="hoveredIndex"
-      class="[&_.sds-chart-axis_.domain]:hidden [&_.sds-chart-axis_.tick_line]:hidden"
       :height="props.height"
       :aspect-ratio="props.aspectRatio"
       :margin="resolvedMargin"

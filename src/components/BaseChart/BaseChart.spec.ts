@@ -119,8 +119,6 @@ describe('BaseChart', () => {
     expect(yLabel.text()).toBe('Percentage')
     expect(yLabelText.classes()).toEqual(expect.arrayContaining([
       'sds-axis-label',
-      'text-sm',
-      'font-semibold',
       'text-gray-900',
       'dark:text-gray-300',
     ]))
@@ -129,8 +127,6 @@ describe('BaseChart', () => {
     expect(xLabel?.text()).toBe('Year')
     expect(xLabel?.classes()).toEqual(expect.arrayContaining([
       'sds-axis-label',
-      'text-sm',
-      'font-semibold',
       'text-gray-900',
       'dark:text-gray-300',
     ]))

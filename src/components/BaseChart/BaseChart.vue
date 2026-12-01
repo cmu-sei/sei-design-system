@@ -98,7 +98,7 @@
         >
           <span
             ref="yAxisLabelRef"
-            class="sds-axis-label rotate-180 whitespace-nowrap text-sm font-semibold text-gray-900 dark:text-gray-300 [writing-mode:vertical-rl]"
+            class="sds-axis-label rotate-180 whitespace-nowrap text-gray-900 dark:text-gray-300 [writing-mode:vertical-rl]"
           >
             {{ props.yAxisLabel }}
           </span>
@@ -106,7 +106,7 @@
         <div
           v-if="props.xAxisLabel"
           ref="xAxisLabelRef"
-          class="sds-axis-label absolute text-sm font-semibold text-gray-900 dark:text-gray-300"
+          class="sds-axis-label absolute text-gray-900 dark:text-gray-300"
           :style="xAxisLabelStyle"
         >
           {{ props.xAxisLabel }}

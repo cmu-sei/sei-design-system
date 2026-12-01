@@ -1,5 +1,5 @@
 /* Pie chart slice separators & labels */
-@layer base {
+@layer components {
   .sds-pie-chart-slice {
     @apply stroke-white dark:stroke-gray-800 stroke-1;
   }

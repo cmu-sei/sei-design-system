@@ -29,7 +29,7 @@
           <span class="font-normal text-sm text-gray-600 dark:text-gray-400">{{ item.label }}</span>
           <span
             v-if="item.value !== undefined"
-            class="font-normaltext-sm text-gray-600 dark:text-gray-400 tabular-nums"
+            class="font-normal text-sm text-gray-600 dark:text-gray-400 tabular-nums"
           >{{ item.value }}</span>
         </li>
       </ul>

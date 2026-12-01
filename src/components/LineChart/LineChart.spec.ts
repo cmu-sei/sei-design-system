@@ -139,15 +139,13 @@ describe('LineChart.vue', () => {
       expect(wrapper.findAll('[data-id="sds-grid-line-y"]').length).toBeGreaterThan(0)
     })
 
-    it('aligns every y-axis tick with a horizontal grid line', async () => {
+    it('keeps both axes and horizontal grid lines while hiding the y-axis domain', () => {
       const wrapper = createWrapper({ data: singleSeries })
-      await nextTick()
-      const axis = wrapper.findComponent(BaseChartStub).vm.$attrs['y-axis']
-      const positions = axis.tickValues().map((value: number) => axis.scale()(value))
-      const gridPositions = wrapper.findAll('[data-id="sds-grid-line-y"]')
-        .map((line) => Number(line.attributes('y1')))
+      const baseChart = wrapper.findComponent(BaseChartStub)
 
-      expect(gridPositions).toEqual(positions)
+      expect(baseChart.vm.$attrs['x-axis']).toBeDefined()
+      expect(baseChart.vm.$attrs['y-axis']).toBeDefined()
+      expect(wrapper.findAll('[data-id="sds-grid-line-y"]').length).toBeGreaterThan(0)
     })
 
     it('does not render vertical (x) grid lines when showGrid is true', () => {

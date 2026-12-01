@@ -50,8 +50,6 @@ describe('BarChart', () => {
     await nextTick()
 
     const svg = wrapper.get('svg')
-    expect(svg.classes()).toContain('[&_.sds-chart-axis_.domain]:hidden')
-    expect(svg.classes()).toContain('[&_.sds-chart-axis_.tick_line]:hidden')
     expect(svg.findAll('.sds-chart-axis .domain')).toHaveLength(2)
     expect(svg.findAll('.sds-chart-axis .tick line')).toHaveLength(2)
     expect(svg.findAll('.sds-chart-axis .tick text').map((label) => label.text())).toEqual(['x', 'y'])
