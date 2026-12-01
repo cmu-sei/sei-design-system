@@ -500,6 +500,11 @@ describe('LineChart.vue', () => {
 
   // ─── Legend Position Normalization ────────────────────────────────────────
   describe('Legend Position Normalization', () => {
+    it('defaults the legend to bottom-center', () => {
+      const baseChart = createWrapper({ data: multiSeries, showLegend: true }).findComponent({ name: 'BaseChart' })
+      expect(baseChart.props('legend').position).toBe('bottom-center')
+    })
+
     it('passes bottom-left position through unchanged', () => {
       const baseChart = createWrapper({ data: multiSeries, showLegend: true, legendPosition: 'bottom-left' }).findComponent({ name: 'BaseChart' })
       expect(baseChart.props('legend').position).toBe('bottom-left')

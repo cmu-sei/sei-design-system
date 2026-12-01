@@ -198,7 +198,7 @@ interface LineChartProps {
   showLegend?: boolean
   /** Legend layout direction. @default 'horizontal' */
   legendOrientation?: ChartLegendOrientation
-  /** Legend position within the legend container. @default 'bottom-left' */
+  /** Legend position within the legend container. @default 'bottom-center' */
   legendPosition?: ChartLegendPosition
 }
 
@@ -242,7 +242,7 @@ const props = withDefaults(defineProps<LineChartProps>(), {
   lineCountThreshold: 6,
   showLegend: false,
   legendOrientation: 'horizontal',
-  legendPosition: 'bottom-left',
+  legendPosition: 'bottom-center',
 })
 
 const legendSwatchShape = 'circle' as const
