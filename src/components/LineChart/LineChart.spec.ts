@@ -201,6 +201,17 @@ describe('LineChart.vue', () => {
       expect(wrapper.findAll('circle')).toHaveLength(2)
     })
 
+    it('shows markers for the hovered line even when showPoints is false', async () => {
+      const wrapper = createWrapper({ data: multiSeries })
+      const hitPaths = wrapper.findAll('path.pointer-events-stroke')
+
+      await hitPaths[1].trigger('mouseenter')
+      await nextTick()
+
+      expect(wrapper.findAll('circle')).toHaveLength(3)
+      expect(wrapper.findAll('circle').every((circle) => circle.attributes('aria-label')?.includes('Series B'))).toBe(true)
+    })
+
     it('sets aria-label on point circles with series and x-axis info', () => {
       const wrapper = createWrapper({ data: singleSeries, showPoints: true })
       const circles = wrapper.findAll('circle')
@@ -313,13 +324,16 @@ describe('LineChart.vue', () => {
 
   // ─── onPointEnter / onPointLeave ─────────────────────────────────────────
   describe('onPointEnter / onPointLeave', () => {
-    it('enlarges the hovered circle radius', async () => {
+    it('renders a 12px dot with a 4px white stroke on hover', async () => {
       const wrapper = createWrapper({ data: singleSeries, showPoints: true })
       const circles = wrapper.findAll('circle')
-      expect(circles[0].attributes('r')).toBe('3.5') // default radius
+      expect(circles[0].attributes('r')).toBe('3') // 6px default diameter
       await circles[0].trigger('mouseenter', { clientX: 5, clientY: 5 })
       await nextTick()
-      expect(wrapper.findAll('circle')[0].attributes('r')).toBe('4.5') // hovered radius
+      expect(wrapper.findAll('circle')[0].attributes('r')).toBe('8') // 12px fill diameter plus stroke
+      expect(wrapper.findAll('circle')[0].attributes('stroke')).toBe('#fff')
+      expect(wrapper.findAll('circle')[0].attributes('stroke-width')).toBe('4')
+      expect(wrapper.findAll('circle')[0].attributes('fill-opacity')).toBe('1')
     })
 
     it('restores radius after point mouseleave', async () => {
@@ -329,7 +343,7 @@ describe('LineChart.vue', () => {
       await nextTick()
       await circles[0].trigger('mouseleave')
       await nextTick()
-      expect(wrapper.findAll('circle')[0].attributes('r')).toBe('3.5')
+      expect(wrapper.findAll('circle')[0].attributes('r')).toBe('3')
     })
 
     it('fires onPointEnter via mousemove on circle', async () => {

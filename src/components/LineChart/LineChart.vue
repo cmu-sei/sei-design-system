@@ -86,18 +86,19 @@
             @mousemove="onLineEnter(i)"
           />
 
-          <template v-if="props.showPoints">
+          <template v-if="visiblePointMarkers.length > 0">
             <circle
-              v-for="point in pointMarkers"
+              v-for="point in visiblePointMarkers"
               :key="point.key"
               :cx="point.cx"
               :cy="point.cy"
-              :r="hoveredPointKey === point.key ? 4.5 : 3.5"
-              class="fill-current stroke-current pointer-events-all transition-[opacity,color] duration-150"
-              style="transition: r 120ms ease, opacity 150ms ease, color 150ms ease;"
+              :r="hoveredPointKey === point.key ? 8 : 3"
+              :stroke="hoveredPointKey === point.key ? '#fff' : 'none'"
+              :stroke-width="hoveredPointKey === point.key ? 4 : 0"
+              class="fill-current pointer-events-all transition-[opacity,color] duration-150"
+              style="transition: r 120ms ease, opacity 150ms ease, color 150ms ease, stroke-width 120ms ease;"
               :class="[getLineColorClass(point.seriesIndex), getLineOpacityClass(point.seriesIndex)]"
-              :fill-opacity="0.35"
-              :stroke-width="1"
+              :fill-opacity="1"
               role="img"
               :aria-label="`${point.seriesLabel} at ${point.xLabel}: ${resolvedFormatter(point.value)}`"
               @mouseenter="(event) => onPointEnter(event, point)"
@@ -187,7 +188,7 @@ interface LineChartProps {
   yTickFormatter?: string | ((value: number) => string)
   /** Tooltip value formatter. Falls back to yTickFormatter when omitted. */
   tooltipValueFormat?: string | ((value: number) => string)
-  /** Shows point markers at each non-null datum. @default false */
+  /** Shows point markers at each non-null datum; hovered line markers show regardless. @default false */
   showPoints?: boolean
   /** Number of lines allowed before monochrome mode is enabled. */
   lineCountThreshold?: number
@@ -347,6 +348,9 @@ const pointMarkers = computed<LinePointMarker[]>(() =>
         cy: yScale.value(point.y ?? 0),
       })),
   ),
+)
+const visiblePointMarkers = computed(() =>
+  pointMarkers.value.filter((point) => props.showPoints || hoveredIndex.value === point.seriesIndex),
 )
 
 /**
