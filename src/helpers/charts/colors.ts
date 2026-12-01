@@ -41,11 +41,11 @@ export const defaultColorsDark: string[] = [...monochromeColorScheme].reverse().
  */
 export const heatmapColors: string[] = [
   'var(--color-gray-50)',
-  monochromeColorScheme[2],
-  monochromeColorScheme[4],
-  monochromeColorScheme[6],
-  monochromeColorScheme[8],
-  monochromeColorScheme[10]
+  'var(--color-blue-50)',
+  'var(--color-blue-200)',
+  'var(--color-blue-400)',
+  'var(--color-blue-600)',
+  'var(--color-blue-800)'
 ]
 
 /**
