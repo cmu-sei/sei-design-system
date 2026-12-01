@@ -2,6 +2,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import { CHART_CONFIG_KEY } from '../../composables/useChartConfig'
+import { heatmapColors, heatmapColorsDark } from '../../helpers/charts/colors'
 import HeatmapChart from './HeatmapChart.vue'
 
 type HeatmapLegendPosition = NonNullable<InstanceType<typeof HeatmapChart>['$props']['legendPosition']>
@@ -429,14 +430,6 @@ describe('HeatmapChart', () => {
         provide: { [CHART_CONFIG_KEY]: { isDarkMode } },
       },
     })
-    const lightColors = [
-      'var(--color-gray-50)',
-      'var(--color-blue-50)',
-      'var(--color-blue-200)',
-      'var(--color-blue-400)',
-      'var(--color-blue-600)',
-      'var(--color-blue-800)',
-    ]
     const expectColors = (colors: string[]) => {
       expect(wrapper.findAll('rect').map((cell) => cell.attributes('fill'))).toEqual(colors)
       expect(wrapper.findAll<HTMLButtonElement>('.sds-heatmap-legend button').map((bin) =>
@@ -444,10 +437,10 @@ describe('HeatmapChart', () => {
       )).toEqual(colors)
     }
 
-    expectColors(lightColors)
+    expectColors(heatmapColors)
     isDarkMode.value = true
     await wrapper.vm.$nextTick()
-    expectColors([...lightColors].reverse())
+    expectColors(heatmapColorsDark)
     wrapper.unmount()
   })
 })
