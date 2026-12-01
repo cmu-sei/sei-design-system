@@ -301,7 +301,7 @@ describe('BarChart', () => {
       expect(line.attributes('y1')).toBe(line.attributes('y2'))
     })
     expect(lines.map((line) => Number(line.attributes('y1')))).toContain(300)
-    expect(lines[0]!.classes()).toEqual(expect.arrayContaining(['text-gray-100', 'dark:text-gray-900']))
+    expect(lines[0]!.classes()).toEqual(expect.arrayContaining(['text-gray-100', 'dark:text-gray-800']))
 
     const group = wrapper.find('g')
     expect(group.element.querySelector('line')?.compareDocumentPosition(group.get('rect[role="img"]').element))

@@ -49,7 +49,7 @@
               :y1="props.orientation === 'horizontal' ? 0 : position"
               :x2="props.orientation === 'horizontal' ? position : innerWidth"
               :y2="props.orientation === 'horizontal' ? innerHeight : position"
-              class="stroke-current text-gray-100 dark:text-gray-900 pointer-events-none"
+              class="stroke-current text-gray-100 dark:text-gray-800 pointer-events-none"
               role="none"
               stroke-width="1"
             />

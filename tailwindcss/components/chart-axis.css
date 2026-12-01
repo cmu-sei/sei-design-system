@@ -5,7 +5,7 @@
   }
 
   :where(.sds-chart-axis .tick line, .sds-chart-axis .domain) {
-    @apply stroke-gray-100 dark:stroke-gray-900 stroke-1;
+    @apply stroke-gray-100 dark:stroke-gray-800 stroke-1;
   }
 
   :where(.sds-base-chart .sds-axis-label) {

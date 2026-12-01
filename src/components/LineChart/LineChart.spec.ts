@@ -322,14 +322,17 @@ describe('LineChart.vue', () => {
 
   // ─── onPointEnter / onPointLeave ─────────────────────────────────────────
   describe('onPointEnter / onPointLeave', () => {
-    it('renders a 12px dot with a 4px white stroke on hover', async () => {
+    it('renders a 12px dot with a 4px theme-aware stroke on hover', async () => {
       const wrapper = createWrapper({ data: singleSeries, showPoints: true })
       const circles = wrapper.findAll('circle')
       expect(circles[0].attributes('r')).toBe('3') // 6px default diameter
       await circles[0].trigger('mouseenter', { clientX: 5, clientY: 5 })
       await nextTick()
       expect(wrapper.findAll('circle')[0].attributes('r')).toBe('8') // 12px fill diameter plus stroke
-      expect(wrapper.findAll('circle')[0].attributes('stroke')).toBe('#fff')
+      expect(wrapper.findAll('circle')[0].classes()).toEqual(expect.arrayContaining([
+        'stroke-white',
+        'dark:stroke-gray-950',
+      ]))
       expect(wrapper.findAll('circle')[0].attributes('stroke-width')).toBe('4')
       expect(wrapper.findAll('circle')[0].attributes('fill-opacity')).toBe('1')
     })

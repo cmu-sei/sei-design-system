@@ -39,7 +39,7 @@
               :y1="y"
               :x2="innerWidth"
               :y2="y"
-              class="stroke-current text-gray-100 dark:text-gray-900 pointer-events-none"
+              class="stroke-current text-gray-100 dark:text-gray-800 pointer-events-none"
               role="none"
               stroke-width="1"
             />
@@ -94,11 +94,14 @@
               :cx="point.cx"
               :cy="point.cy"
               :r="hoveredPointKey === point.key ? 8 : 3"
-              :stroke="hoveredPointKey === point.key ? '#fff' : 'none'"
               :stroke-width="hoveredPointKey === point.key ? 4 : 0"
               class="fill-current pointer-events-all transition-[opacity,color] duration-150"
               style="transition: r 120ms ease, opacity 150ms ease, color 150ms ease, stroke-width 120ms ease;"
-              :class="[getLineColorClass(point.seriesIndex), getLineOpacityClass(point.seriesIndex)]"
+              :class="[
+                getLineColorClass(point.seriesIndex),
+                getLineOpacityClass(point.seriesIndex),
+                hoveredPointKey === point.key ? 'stroke-white dark:stroke-gray-950' : '',
+              ]"
               :fill-opacity="1"
               role="img"
               :aria-label="`${point.seriesLabel} at ${point.xLabel}: ${resolvedFormatter(point.value)}`"
