@@ -146,7 +146,6 @@ interface HeatmapChartProps {
   xTickFormatter?: (value: AxisDomain) => string
   yTickValues?: string[]
   yTickFormatter?: (value: AxisDomain) => string
-  squareCells?: boolean
 }
 
 defineOptions({
@@ -169,8 +168,7 @@ const props = withDefaults(defineProps<HeatmapChartProps>(), {
   xTickValues: undefined,
   xTickFormatter: undefined,
   yTickValues: undefined,
-  yTickFormatter: undefined,
-  squareCells: false
+  yTickFormatter: undefined
 })
 
 const attrs = useAttrs()
@@ -211,7 +209,6 @@ const xTickValuesRef = computed(() => props.xTickValues)
 const xTickFormatterRef = computed(() => props.xTickFormatter)
 const yTickValuesRef = computed(() => props.yTickValues)
 const yTickFormatterRef = computed(() => props.yTickFormatter)
-const squareCellsRef = computed(() => props.squareCells)
 
 const { hoveredIndex } = useHoveredIndex()
 const tooltip = useTooltip<HeatmapTooltipData>()
@@ -228,7 +225,6 @@ const { cells, xAxis, yAxis, legendItems } = useHeatmapChart(
     yTickValues: yTickValuesRef
   },
   {
-    squareCells: squareCellsRef,
     fixedCellSize: CELL_SIZE,
     cellGap: CELL_GAP
   }

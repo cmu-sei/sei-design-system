@@ -1115,8 +1115,10 @@
         <h3>Monthly Commits by Year</h3>
         <p>
           Generated sample commit counts for every month from 2021 through 2026. Month ticks use
-          abbreviations; hover over a cell to see the full month and year, its color, and the commit
-          count. New sample values are generated each time the page loads.
+          abbreviations; a few months, including January 2021, are fixed at zero to demonstrate that
+          zero uses the first palette color (gray-50 in light mode and blue-800 in dark mode). Hover
+          over a cell to see the full month and year, its color, and the commit count. Other sample
+          values are generated each time the page loads.
         </p>
 
         <div class="not-prose mt-6 overflow-x-auto">
@@ -1797,7 +1799,6 @@
 <script setup lang="ts">
 import type { AxisDomain } from '@/lib/d3'
 import type { BarItem, BarSeries } from '@/composables/useBarChart'
-import type { HeatmapCell } from '@/composables/useHeatmapChart'
 import type { LineSeries } from '@/composables/useLineChart'
 import type { PieSlice } from '@/composables/usePieChart'
 import type { TableField, TableItem } from '../../../components/Table/Table.vue';
@@ -1808,6 +1809,7 @@ import SdsLink from '@/components/Link/Link.vue';
 import SdsLineChart from '@/components/LineChart/LineChart.vue'
 import SdsPieChart from '@/components/PieChart/PieChart.vue';
 import { formatPercent, sortByProperty } from '@/helpers/charts'
+import { commitMonths, commitYears, monthlyCommitsHeatmap } from '@/docs/examples/heatmapDemoData'
 
 const datapointModelValue = ref(1451)
 
@@ -2143,18 +2145,6 @@ const browserLineTrendManySeries: LineSeries[] = [
  * Heatmap Chart(s)
  */
 
-const commitYears = Array.from({ length: 6 }, (_, index) => String(2021 + index))
-const commitMonths = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-]
-const monthlyCommitsHeatmap: HeatmapCell[] = commitYears.flatMap((year) =>
-  commitMonths.map((month) => ({
-    x: month,
-    y: year,
-    value: Math.floor(Math.random() * 251),
-  })),
-)
 const commitMonthTickFormatter = (value: AxisDomain): string => String(value).slice(0, 3)
 
 /**

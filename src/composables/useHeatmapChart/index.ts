@@ -6,19 +6,22 @@ import { useDarkMode } from '@/composables/useDarkMode'
 import { useChartConfig } from '@/composables/useChartConfig'
 import { BAND_PADDING } from '@/helpers/charts/constants'
 import { heatmapColors, heatmapColorsDark } from '@/helpers/charts/colors'
-import { scaleBand, scaleQuantize, min, max } from '@/lib/d3'
+import { scaleBand, scaleQuantize, max } from '@/lib/d3'
 
+/** A value at the intersection of two categorical axes. Negative values are not supported. */
 export interface HeatmapCell {
   x: string
   y: string
   value: number
 }
 
+/** Ordered palettes for each theme; the first color is reserved for zero. */
 export interface HeatmapColors {
   light: string[]
   dark: string[]
 }
 
+/** Positioned cell with its resolved color, legend bin, and original data. */
 export interface HeatmapRect {
   x: number
   y: number
@@ -29,16 +32,19 @@ export interface HeatmapRect {
   data: HeatmapCell
 }
 
+/** Cell data augmented with the color and legend bin used for display. */
 export interface HeatmapTooltipData extends HeatmapCell {
   color: string
   binIndex: number
 }
 
+/** Legend entry with its stable bin index and numeric range; zero has range [0, 0]. */
 export interface HeatmapLegendItem extends ChartLegendItem {
   binIndex: number
   range: [number, number]
 }
 
+/** Reactive tick filters and formatters; these do not filter cells or change category order. */
 export interface HeatmapAxisOptions {
   xTickFormatter?: Ref<((value: AxisDomain) => string) | undefined> | ComputedRef<((value: AxisDomain) => string) | undefined>
   xTickValues?: Ref<string[] | undefined> | ComputedRef<string[] | undefined>
@@ -46,12 +52,26 @@ export interface HeatmapAxisOptions {
   yTickValues?: Ref<string[] | undefined> | ComputedRef<string[] | undefined>
 }
 
+/** Optional fixed cell size and gap; without a fixed size, bands fill the available plot. */
 export interface HeatmapLayoutOptions {
-  squareCells?: Ref<boolean | undefined> | ComputedRef<boolean | undefined>
   fixedCellSize?: number
   cellGap?: number
 }
 
+interface HeatmapColorScale {
+  (value: number): string
+  domain: () => [number, number]
+  range: () => string[]
+  invertExtent: (color: string) => [number, number]
+}
+
+/**
+ * Calculates the span of equally sized cells with gaps only between cells.
+ * @param count - Number of cells.
+ * @param cellSize - Size of each cell.
+ * @param gap - Space between adjacent cells.
+ * @returns Grid span, or zero when there are no cells.
+ */
 export function heatmapGridSize(count: number, cellSize: number, gap: number): number {
   return count > 0 ? count * cellSize + (count - 1) * gap : 0
 }
@@ -70,10 +90,27 @@ function formatRangeValue(value: number): string {
     .replace(/(\.\d*[1-9])0+$/, '$1')
 }
 
-function formatRangeLabel(range: [number, number]): string {
-  return `${formatRangeValue(range[0])} - ${formatRangeValue(range[1])}`
-}
-
+/**
+ * Derives reactive cell geometry, axes, colors, and legend entries for a categorical heatmap.
+ *
+ * Categories retain their first-seen order and sparse data remains sparse. Zero uses the first
+ * palette color exclusively; positive values are quantized across the remaining colors from zero
+ * to the data maximum. Negative values are not supported. The zero legend entry is included even
+ * when no cell has a zero value.
+ *
+ * Palette precedence is the local override, chart configuration, then theme defaults. An empty
+ * selected palette falls back to theme defaults; if no distinct positive color remains, a default
+ * positive color is used. With fixed-size cells, the grid is anchored to the bottom of the plot.
+ *
+ * @param data - Reactive nonnegative heatmap values and their x/y categories.
+ * @param innerWidth - Reactive available plot width.
+ * @param innerHeight - Reactive available plot height.
+ * @param colors - Optional reactive light and dark palette override.
+ * @param axisOptions - Optional reactive tick values and formatters for each axis.
+ * @param layoutOptions - Optional fixed cell size and gap.
+ * @returns Computed cells, x/y axis generators, legend items, and a color scale with domain,
+ * range, and inverse-extent accessors.
+ */
 export function useHeatmapChart(
   data: Ref<HeatmapCell[]> | ComputedRef<HeatmapCell[]>,
   innerWidth: Ref<number> | ComputedRef<number>,
@@ -99,28 +136,6 @@ export function useHeatmapChart(
   const xDomain = computed(() => toDomain(data.value.map((d) => d.x)))
   const yDomain = computed(() => toDomain(data.value.map((d) => d.y)))
 
-  const squareCells = computed(() => layoutOptions?.squareCells?.value ?? false)
-  
-  const resolvedPlotSize = computed(() => {
-    if (!squareCells.value) {
-      return {
-        width: innerWidth.value,
-        height: innerHeight.value,
-      }
-    }
-
-    const xCount = Math.max(1, xDomain.value.length)
-    const yCount = Math.max(1, yDomain.value.length)
-    const heightLimitedWidth = (innerHeight.value * xCount) / yCount
-    const width = Math.min(innerWidth.value, heightLimitedWidth)
-    const height = (width * yCount) / xCount
-
-    return {
-      width,
-      height
-    }
-  })
-
   const xScale = computed(() =>
     layoutOptions?.fixedCellSize
       ? scaleBand<string>()
@@ -129,12 +144,12 @@ export function useHeatmapChart(
         .paddingInner(xDomain.value.length > 1
           ? (layoutOptions.cellGap ?? 0) / (layoutOptions.fixedCellSize + (layoutOptions.cellGap ?? 0))
           : 0)
-      : scaleBand<string>().domain(xDomain.value).range([0, resolvedPlotSize.value.width]).padding(BAND_PADDING),
+      : scaleBand<string>().domain(xDomain.value).range([0, innerWidth.value]).padding(BAND_PADDING),
   )
 
   const yScale = computed(() => {
     if (!layoutOptions?.fixedCellSize) {
-      return scaleBand<string>().domain(yDomain.value).range([0, resolvedPlotSize.value.height]).padding(BAND_PADDING)
+      return scaleBand<string>().domain(yDomain.value).range([0, innerHeight.value]).padding(BAND_PADDING)
     }
     const gap = layoutOptions.cellGap ?? 0
     const gridHeight = heatmapGridSize(yDomain.value.length, layoutOptions.fixedCellSize, gap)
@@ -146,15 +161,36 @@ export function useHeatmapChart(
 
   const valueExtent = computed<[number, number]>(() => {
     if (!data.value.length) return [0, 1]
-    const minValue = min(data.value, (d) => d.value) ?? 0
     const maxValue = max(data.value, (d) => d.value) ?? 0
-    if (minValue === maxValue) return [minValue, minValue + 1]
-    return [minValue, maxValue]
+    // Keep zero on the first palette color; revisit with a diverging scale if negative values are supported.
+    return [0, maxValue > 0 ? maxValue : 1]
   })
 
-  const colorScale = computed(() =>
-    scaleQuantize<string>().domain(valueExtent.value).range(palette.value),
-  )
+  const positiveColorScale = computed(() => {
+    const zeroColor = palette.value[0]
+    const positivePalette = palette.value.slice(1).filter((color) => color !== zeroColor)
+    const fallbackPalette = isDark.value ? heatmapColorsDark : heatmapColors
+    const fallbackPositiveColor = fallbackPalette.slice(1).find((color) => color !== zeroColor)
+    const range = positivePalette.length > 0
+      ? positivePalette
+      : fallbackPositiveColor
+        ? [fallbackPositiveColor]
+        : []
+    return scaleQuantize<string>()
+      .domain(valueExtent.value)
+      .range(range)
+  })
+
+  const colorScale = computed<HeatmapColorScale>(() => {
+    const zeroColor = palette.value[0]
+    const positiveScale = positiveColorScale.value
+    const scale: HeatmapColorScale = (value) => value === 0 ? zeroColor : positiveScale(value)
+    scale.domain = () => positiveScale.domain()
+    scale.range = () => [zeroColor, ...positiveScale.range()]
+    scale.invertExtent = (color) =>
+      color === zeroColor ? [0, 0] : positiveScale.invertExtent(color)
+    return scale
+  })
 
   const rangeColors = computed(() => colorScale.value.range())
   const rangeIndex = computed(() => new Map(rangeColors.value.map((color, i) => [color, i])))
@@ -163,20 +199,15 @@ export function useHeatmapChart(
     data.value.map((cell) => {
       const bandWidth = xScale.value.bandwidth()
       const bandHeight = yScale.value.bandwidth()
-      const makeSquare = squareCells.value && !layoutOptions?.fixedCellSize
-      const side = makeSquare ? Math.min(bandWidth, bandHeight) : 0
-      const width = makeSquare ? side : bandWidth
-      const height = makeSquare ? side : bandHeight
-      const offsetX = makeSquare ? (bandWidth - width) / 2 : 0
-      const offsetY = makeSquare ? (bandHeight - height) / 2 : 0
       const color = colorScale.value(cell.value)
+      const binIndex = cell.value === 0 ? 0 : rangeIndex.value.get(color) ?? 0
       return {
-        x: (xScale.value(cell.x) ?? 0) + offsetX,
-        y: (yScale.value(cell.y) ?? 0) + offsetY,
-        width,
-        height,
+        x: xScale.value(cell.x) ?? 0,
+        y: yScale.value(cell.y) ?? 0,
+        width: bandWidth,
+        height: bandHeight,
         color,
-        binIndex: rangeIndex.value.get(color) ?? 0,
+        binIndex,
         data: cell
       }
     })
@@ -200,12 +231,13 @@ export function useHeatmapChart(
     computed(() => axisOptions?.yTickValues?.value)
   )
 
+  // The zero swatch is always included for now; filter it here if the legend should only show observed values.
   const legendItems = computed<HeatmapLegendItem[]>(() =>
     rangeColors.value.map((color, i) => {
       const [start, end] = colorScale.value.invertExtent(color)
       const range: [number, number] = [start ?? valueExtent.value[0], end ?? valueExtent.value[1]]
       return {
-        label: formatRangeLabel(range),
+        label: i === 0 ? '0' : `${i === 1 ? '>0' : formatRangeValue(range[0])} - ${formatRangeValue(range[1])}`,
         color,
         range,
         binIndex: i
