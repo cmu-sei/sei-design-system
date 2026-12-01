@@ -1,5 +1,5 @@
 import SdsBarChart from './BarChart.vue'
-import { formatPercent, sortByProperty } from '@/helpers/charts'
+import { formatPercent } from '@/helpers/charts'
 
 export default {
   title: 'Components/Data Visualization/Bar Chart',
@@ -85,24 +85,6 @@ const browserShare2025 = [
   { label: 'Others', value: 8.3 },
 ]
 
-// ── Single-series with long descriptive labels (for y-axis wrapping demo) ─────
-const browserShare2025LongLabels = [
-  { label: 'Google Chrome - Blink Rendering Engine', value: 65.8 },
-  { label: 'Apple Safari - WebKit Rendering Engine', value: 18.2 },
-  { label: 'Microsoft Edge - Chromium-based Browser', value: 5.0 },
-  { label: 'Mozilla Firefox - Gecko Rendering Engine', value: 2.7 },
-  { label: 'Opera, Samsung Internet & Other Browsers', value: 8.3 },
-]
-
-// ── Single-series with custom uniform color ──────────────────────────────────
-const browserShare2025CustomColor = [
-  { label: 'Chrome', value: 65.8, color: { light: '#e15759', dark: '#f0a0a1' } },
-  { label: 'Safari', value: 18.2, color: { light: '#e15759', dark: '#f0a0a1' } },
-  { label: 'Edge', value: 5.0, color: { light: '#e15759', dark: '#f0a0a1' } },
-  { label: 'Firefox', value: 2.7, color: { light: '#e15759', dark: '#f0a0a1' } },
-  { label: 'Others', value: 8.3, color: { light: '#e15759', dark: '#f0a0a1' } },
-]
-
 // ── Multi-series: per-browser share across 2020 – 2025 ────────────────────────
 // Source: StatCounter Global Stats – Desktop, worldwide
 // Series = browsers; x-axis = years
@@ -183,70 +165,6 @@ const browserShareByYearSeries = (() => {
   }))
 })()
 
-// ── Multi-series with per-series brand colors ─────────────────────────────────
-const browserShareBySeriesBrandColors = [
-  {
-    label: 'Chrome',
-    color: { light: '#4e79a7', dark: '#7fb3d3' },
-    data: [
-      { label: '2020', value: 68.3 },
-      { label: '2021', value: 66.9 },
-      { label: '2022', value: 65.1 },
-      { label: '2023', value: 63.5 },
-      { label: '2024', value: 65.2 },
-      { label: '2025', value: 65.8 },
-    ],
-  },
-  {
-    label: 'Safari',
-    color: { light: '#f28e2b', dark: '#f7b97e' },
-    data: [
-      { label: '2020', value: 16.9 },
-      { label: '2021', value: 18.2 },
-      { label: '2022', value: 18.8 },
-      { label: '2023', value: 19.9 },
-      { label: '2024', value: 18.5 },
-      { label: '2025', value: 18.2 },
-    ],
-  },
-  {
-    label: 'Edge',
-    color: { light: '#e15759', dark: '#f0a0a1' },
-    data: [
-      { label: '2020', value: 3.1 },
-      { label: '2021', value: 3.4 },
-      { label: '2022', value: 3.9 },
-      { label: '2023', value: 4.6 },
-      { label: '2024', value: 5.1 },
-      { label: '2025', value: 5.0 },
-    ],
-  },
-  {
-    label: 'Firefox',
-    color: { light: '#76b7b2', dark: '#aad5d2' },
-    data: [
-      { label: '2020', value: 4.1 },
-      { label: '2021', value: 3.7 },
-      { label: '2022', value: 3.2 },
-      { label: '2023', value: 2.9 },
-      { label: '2024', value: 2.8 },
-      { label: '2025', value: 2.7 },
-    ],
-  },
-  {
-    label: 'Others',
-    color: { light: '#59a14f', dark: '#96c990' },
-    data: [
-      { label: '2020', value: 7.6 },
-      { label: '2021', value: 7.8 },
-      { label: '2022', value: 9.0 },
-      { label: '2023', value: 9.1 },
-      { label: '2024', value: 8.4 },
-      { label: '2025', value: 8.3 },
-    ],
-  },
-]
-
 const Template = (args) => ({
   components: { SdsBarChart },
   setup() {
@@ -258,14 +176,10 @@ const Template = (args) => ({
 })
 
 export const Default = Template.bind({})
+Default.storyName = 'Default'
 Default.args = {
   data: browserShare2025,
-  orientation: 'vertical',
-  mode: 'grouped',
-  height: 360,
-  showTooltip: true,
-  showLegend: false,
-  animate: true,
+  percentageAxis: true,
   title: 'Browser Market Share - Desktop, 2025 (Vertical)',
   xAxisLabel: 'Browser',
   yAxisLabel: 'Percentage',
@@ -279,72 +193,11 @@ Default.parameters = {
   },
 }
 
-export const WithoutAxisLabels = Template.bind({})
-WithoutAxisLabels.args = {
-  ...Default.args,
-  xAxisLabel: undefined,
-  yAxisLabel: undefined,
-}
-WithoutAxisLabels.parameters = {
-  docs: {
-    description: {
-      story: 'Leave xAxisLabel and yAxisLabel unset to render the chart without axis titles.',
-    },
-  },
-}
-
-export const XAxisLabelOnly = Template.bind({})
-XAxisLabelOnly.args = {
-  ...Default.args,
-  yAxisLabel: undefined,
-}
-XAxisLabelOnly.parameters = {
-  docs: {
-    description: {
-      story: 'Axis labels can be configured independently; this example displays only the x-axis label.',
-    },
-  },
-}
-
-export const Horizontal = Template.bind({})
-Horizontal.args = {
-  data: sortByProperty(browserShare2025, 'value', 'desc'),
-  orientation: 'horizontal',
-  showTooltip: true,
-  title: 'Browser Market Share - Desktop, 2025 (Horizontal)',
-  xAxisLabel: 'Percentage',
-  yAxisLabel: 'Browser',
-  xTickFormatter: formatPercent,
-}
-
-export const HorizontalLongLabels = Template.bind({})
-HorizontalLongLabels.args = {
-  data: sortByProperty(browserShare2025LongLabels, 'value', 'desc'),
-  orientation: 'horizontal',
-  showTooltip: true,
-  title: 'Browser Market Share - Desktop, 2025 (Long Labels)',
-  xAxisLabel: 'Percentage',
-  yAxisLabel: 'Browser',
-  xTickFormatter: formatPercent,
-}
-
-export const VerticalMultiSeriesGrouped = Template.bind({})
-VerticalMultiSeriesGrouped.args = {
-  data: browserShareByYearSeries,
-  orientation: 'vertical',
-  mode: 'grouped',
-  showLegend: true,
-  legendPosition: 'top-right',
-  showTooltip: true,
-  title: 'Browser Market Share by Year - Vertical Multi-Series Grouped (Years as Series)',
-  xAxisLabel: 'Browser',
-  yAxisLabel: 'Percentage',
-  yTickFormatter: formatPercent,
-}
-
-export const VerticalMultiSeriesStacked = Template.bind({})
-VerticalMultiSeriesStacked.args = {
+export const VerticalStacked = Template.bind({})
+VerticalStacked.storyName = 'Stacked Column Chart'
+VerticalStacked.args = {
   data: browserShareBySeries,
+  percentageAxis: true,
   orientation: 'vertical',
   mode: 'stacked',
   showLegend: true,
@@ -356,66 +209,17 @@ VerticalMultiSeriesStacked.args = {
   yTickFormatter: formatPercent,
 }
 
-export const HorizontalMultiSeriesGrouped = Template.bind({})
-HorizontalMultiSeriesGrouped.args = {
-  data: browserShareBySeries,
-  height: 720,
-  orientation: 'horizontal',
-  mode: 'grouped',
-  showLegend: true,
-  legendPosition: 'top-right',
-  showTooltip: true,
-  title: 'Browser Market Share by Year - Horizontal Multi-Series Grouped',
-  xAxisLabel: 'Percentage',
-  yAxisLabel: 'Browser',
-  xTickFormatter: formatPercent,
-}
-
-export const HorizontalMultiSeriesStacked = Template.bind({})
-HorizontalMultiSeriesStacked.args = {
-  data: browserShareBySeries,
-  orientation: 'horizontal',
-  mode: 'stacked',
-  showLegend: true,
-  legendPosition: 'top-right',
-  showTooltip: true,
-  title: 'Browser Market Share by Year - Horizontal Multi-Series Stacked',
-  xAxisLabel: 'Percentage',
-  yAxisLabel: 'Browser',
-  xTickFormatter: formatPercent,
-}
-
-export const SingleSeriesCustomColor = Template.bind({})
-SingleSeriesCustomColor.args = {
-  data: browserShare2025CustomColor,
-  orientation: 'vertical',
-  showTooltip: true,
-  title: 'Browser Market Share 2025 - Custom Color',
-  xAxisLabel: 'Browser',
-  yAxisLabel: 'Percentage',
-  yTickFormatter: formatPercent,
-}
-
-export const MultiSeriesBrandColors = Template.bind({})
-MultiSeriesBrandColors.args = {
-  data: browserShareBySeriesBrandColors,
+export const VerticalGrouped = Template.bind({})
+VerticalGrouped.storyName = 'Grouped Column Chart'
+VerticalGrouped.args = {
+  data: browserShareByYearSeries,
+  percentageAxis: true,
   orientation: 'vertical',
   mode: 'grouped',
   showLegend: true,
   legendPosition: 'top-right',
   showTooltip: true,
-  title: 'Browser Market Share by Year - Per-Series Brand Colors',
-  xAxisLabel: 'Year',
-  yAxisLabel: 'Percentage',
-  yTickFormatter: formatPercent,
-}
-
-export const ResponsiveAspectRatio = Template.bind({})
-ResponsiveAspectRatio.args = {
-  data: browserShare2025,
-  aspectRatio: 16 / 9,
-  showTooltip: true,
-  title: 'Browser Market Share 2025 - 16:9 Aspect Ratio',
+  title: 'Browser Market Share by Year - Vertical Multi-Series Grouped (Years as Series)',
   xAxisLabel: 'Browser',
   yAxisLabel: 'Percentage',
   yTickFormatter: formatPercent,

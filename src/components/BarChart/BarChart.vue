@@ -5,6 +5,7 @@
   >
     <BaseChart
       v-model:hovered-index="hoveredIndex"
+      class="[&_.sds-chart-axis_.domain]:hidden [&_.sds-chart-axis_.tick_line]:hidden"
       :height="props.height"
       :aspect-ratio="props.aspectRatio"
       :margin="resolvedMargin"
@@ -20,15 +21,26 @@
       :tooltip-visible="props.showTooltip ? tooltip.visible.value : undefined"
       :tooltip-x="tooltip.x.value"
       :tooltip-y="tooltip.y.value"
-      :x-axis="xAxis"
-      :y-axis="yAxis"
+      :x-axis="xAxisWithoutTicks"
+      :y-axis="yAxisWithoutTicks"
     >
       <template #default="{ innerWidth, innerHeight, containerWidth }">
         <g
           v-if="innerWidth > 0"
           ref="barsGroupRef"
           :transform="`translate(${resolvedMargin.left}, ${resolvedMargin.top})`"
+          @mouseleave="hoveredCategoryLabel = null"
         >
+          <rect
+            v-if="hoveredCategoryBackground"
+            data-id="sds-bar-chart-hover-background"
+            :x="hoveredCategoryBackground.x"
+            :y="hoveredCategoryBackground.y"
+            :width="hoveredCategoryBackground.width"
+            :height="hoveredCategoryBackground.height"
+            class="pointer-events-none fill-gray-100/50 dark:fill-gray-900/50"
+            role="none"
+          />
           <template v-if="props.showGrid">
             <line
               v-for="(position, gridIndex) in computeGridLines(innerWidth, innerHeight, containerWidth)"
@@ -43,6 +55,19 @@
               stroke-width="1"
             />
           </template>
+          <rect
+            v-for="category in categoryHoverTargets"
+            :key="category.label"
+            data-id="sds-bar-chart-hover-target"
+            :x="category.x"
+            :y="category.y"
+            :width="category.width"
+            :height="category.height"
+            fill="transparent"
+            role="none"
+            @mouseenter="hoveredCategoryLabel = category.label"
+            @mousemove="hoveredCategoryLabel = category.label"
+          />
           <!-- Bars (rendered first so axes paint on top of bar edges) -->
           <rect
             v-for="(bar, i) in computeBars(innerWidth, innerHeight, containerWidth)"
@@ -70,6 +95,7 @@
         v-if="props.showTooltip" 
         #tooltip
       >
+        <!-- @slot Custom bar tooltip content. @binding data, formatValue -->
         <slot 
           name="tooltip" 
           :data="tooltip.data.value" 
@@ -89,6 +115,7 @@
         v-if="$slots.legend" 
         #legend="slotProps"
       >
+        <!-- @slot Custom legend content. @binding items, hoveredIndex, plotLeft, updateHoveredIndex -->
         <slot 
           name="legend" 
           v-bind="slotProps" 
@@ -118,31 +145,37 @@ import BaseChart from '../BaseChart'
 import ChartTooltipContent from '../ChartTooltip/ChartTooltipContent.vue'
 
 interface BarChartProps {
-  /** BarItem[] for single-series or BarSeries[] for multi-series. Detected automatically via type guard. */
+  /** Single-series items or named multi-series data; the data shape determines the chart type. */
   data?: BarData
-  /** 'vertical' renders bars top-to-bottom; 'horizontal' renders left-to-right. */
+  /** Vertical bars extend upward from the bottom axis; horizontal bars extend rightward from the left axis. @default 'vertical' */
   orientation?: BarOrientation
-  /** 'grouped' places bars side-by-side; 'stacked' stacks them. Applies to BarSeries[] data. */
+  /** Places multi-series bars side-by-side or stacks them within each category. @default 'grouped' */
   mode?: BarMode
+  /** Chart height in pixels when aspectRatio is not provided. @default 360 */
   height?: number
+  /** Inner chart margins in pixels. When omitted, horizontal charts measure category labels to determine the left margin. */
   margin?: ChartMargin
+  /** Accessible chart title rendered inside the SVG. */
   title?: string
   /** Optional horizontal label displayed below the x-axis. */
   xAxisLabel?: string
   /** Optional vertical label displayed beside the y-axis. */
   yAxisLabel?: string
+  /** Enables bar tooltips; category highlighting remains active when disabled. @default true */
   showTooltip?: boolean
   /** Toggles gridlines behind the bars, aligned to value-axis ticks. @default true */
   showGrid?: boolean
   /** When provided, height is derived as containerWidth / aspectRatio. */
   aspectRatio?: number
-  /** Format for x-axis tick labels on value axes. Used when orientation is horizontal. @default '~s' */
+  /** D3 format string or function for value-axis ticks in horizontal charts. @default '~s' */
   xTickFormatter?: string | ((value: number) => string)
-  /** Format for y-axis tick labels on value axes. Used when orientation is vertical. @default '~s' */
+  /** D3 format string or function for value-axis ticks in vertical charts. @default '~s' */
   yTickFormatter?: string | ((value: number) => string)
-  /** Format for tooltip values. Falls back to the active value-axis tick formatter when omitted. */
+  /** D3 format string or function for tooltip values; defaults to the active value-axis tick formatter. */
   tooltipValueFormat?: string | ((value: number) => string)
-  /** When true (default), bars grow from zero on mount and whenever data changes. The transition decelerates at the end. */
+  /** Uses a 0–100 value axis for percentage-point data, expanding when values or stacked totals exceed 100. Does not format labels. @default false */
+  percentageAxis?: boolean
+  /** Animates bar dimensions when the plot first receives a width and when the data reference changes. @default false */
   animate?: boolean
   /** Whether to display the legend. @default false */
   showLegend?: boolean
@@ -152,7 +185,9 @@ interface BarChartProps {
   legendPosition?: ChartLegendPosition
 }
 
-defineOptions({ name: 'SdsBarChart' })
+defineOptions({ 
+  name: 'SdsBarChart' 
+})
 
 const props = withDefaults(defineProps<BarChartProps>(), {
   data: undefined,
@@ -169,14 +204,18 @@ const props = withDefaults(defineProps<BarChartProps>(), {
   xTickFormatter: '~s',
   yTickFormatter: '~s',
   tooltipValueFormat: undefined,
+  percentageAxis: false,
   animate: false,
   showLegend: false,
   legendOrientation: 'horizontal',
   legendPosition: 'top-right',
 })
 
-// Resolved margin: user-supplied wins; otherwise measure labels, capped to container width
 const containerWidthRef = ref(0)
+/**
+ * Uses explicit margins when provided. Otherwise, horizontal charts measure the
+ * first series' category labels (or the single-series labels) to size the left margin.
+ */
 const resolvedMargin = computed<ChartMargin>(() => {
   if (props.margin) return props.margin
   if (props.orientation !== 'horizontal') return DEFAULT_BAR_CHART_MARGIN
@@ -198,9 +237,9 @@ const resolvedMargin = computed<ChartMargin>(() => {
   }
 
   const ideal = Math.ceil(measuredPx) + 20
-  // Cap at 40% of container width so labels never crowd out bars on narrow screens
+  // Limit measured label space to 40% of the container, while retaining the default minimum.
   const cap = containerWidthRef.value > 0 ? Math.floor(containerWidthRef.value * 0.4) : ideal
-  const left = Math.min(ideal, Math.max(DEFAULT_BAR_CHART_MARGIN.left, cap))
+  const left = Math.max(DEFAULT_BAR_CHART_MARGIN.left, Math.min(ideal, cap))
   return { ...DEFAULT_BAR_CHART_MARGIN, left }
 })
 
@@ -215,11 +254,11 @@ const resolvedFormatter = computed(() => {
   return typeof vf === 'function' ? vf : format(vf)
 })
 
-// Dimension state (updated by computeBars called from the default slot)
+/** Inner dimensions supplied by BaseChart and synchronized when the plot is rendered. */
 const innerWidthRef = ref(0)
 const innerHeightRef = ref(0)
 
-const { bars, xAxis, yAxis, legendItems, gridLines } = useBarChart(
+const { bars, xAxis, yAxis, legendItems, categoryScale, gridLines } = useBarChart(
   dataRef,
   orientationRef,
   modeRef,
@@ -227,19 +266,55 @@ const { bars, xAxis, yAxis, legendItems, gridLines } = useBarChart(
   innerHeightRef,
   xTickFormatterRef,
   yTickFormatterRef,
+  computed(() => props.percentageAxis),
 )
+const xAxisWithoutTicks = computed(() => xAxis.value.tickSizeInner(0))
+const yAxisWithoutTicks = computed(() => yAxis.value.tickSizeInner(0))
 const hasDistinctColors = computed(() => hasMultipleColors(bars.value))
+const hoveredCategoryLabel = ref<string | null>(null)
+/** Equal-width category highlights centered on the category bands. */
+const categoryBackgrounds = computed(() => {
+  const scale = categoryScale.value
+  return scale.domain().map((label) => {
+    const center = (scale(label) ?? 0) + scale.bandwidth() / 2
+    const start = center - scale.step() / 2
+    return props.orientation === 'horizontal'
+      ? { label, x: 0, y: start, width: innerWidthRef.value, height: scale.step() }
+      : { label, x: start, y: 0, width: scale.step(), height: innerHeightRef.value }
+  })
+})
+/** Extend only the invisible edge hit areas so the entire plot remains hoverable. */
+const categoryHoverTargets = computed(() =>
+  categoryBackgrounds.value.map((category, index, categories) => {
+    const first = index === 0
+    const last = index === categories.length - 1
+    if (props.orientation === 'horizontal') {
+      const start = first ? 0 : category.y
+      const end = last ? innerHeightRef.value : category.y + category.height
+      return { ...category, y: start, height: end - start }
+    }
+    const start = first ? 0 : category.x
+    const end = last ? innerWidthRef.value : category.x + category.width
+    return { ...category, x: start, width: end - start }
+  }),
+)
+const hoveredCategoryBackground = computed(() =>
+  categoryBackgrounds.value.find((category) => category.label === hoveredCategoryLabel.value),
+)
 
-// Entry animation
 const barsGroupRef = ref<SVGGElement | null>(null)
 
+/**
+ * Animates rendered bar dimensions for 400ms after Vue updates the SVG.
+ * The animation is disabled unless the animate prop is true.
+ */
 async function animateBars() {
   if (!props.animate) return
   await nextTick()
   if (!barsGroupRef.value) return
   const isVertical = props.orientation !== 'horizontal'
   const currentBars = bars.value
-  const rects = select(barsGroupRef.value).selectAll<SVGRectElement, unknown>('rect')
+  const rects = select(barsGroupRef.value).selectAll<SVGRectElement, unknown>('rect[role="img"]')
   if (isVertical) {
     rects
       .attr('height', 0)
@@ -259,21 +334,27 @@ async function animateBars() {
   }
 }
 
-// Trigger on initial mount (innerWidthRef transitions from 0 to a real value)
+// Wait for the first nonzero plot width before animating the initial render.
 watch(innerWidthRef, (newVal, oldVal) => {
   if (oldVal === 0 && newVal > 0) animateBars()
 })
 
-// Trigger on data change
+// Replacing the data reference triggers another entry animation.
 watch(
   () => props.data,
   () => animateBars(),
 )
 
-// Hover & tooltip
 const { hoveredIndex } = useHoveredIndex()
 const tooltip = useTooltip<BarTooltipData>()
 
+/**
+ * Synchronizes BaseChart dimensions before resolving the bar rectangles.
+ * @param innerWidth - Plot width in pixels.
+ * @param innerHeight - Plot height in pixels.
+ * @param containerWidth - Full chart container width in pixels.
+ * @returns Bars positioned for the current dimensions.
+ */
 function computeBars(innerWidth: number, innerHeight: number, containerWidth: number) {
   innerWidthRef.value = innerWidth
   innerHeightRef.value = innerHeight
@@ -281,6 +362,13 @@ function computeBars(innerWidth: number, innerHeight: number, containerWidth: nu
   return bars.value
 }
 
+/**
+ * Synchronizes BaseChart dimensions before resolving value-axis grid lines.
+ * @param innerWidth - Plot width in pixels.
+ * @param innerHeight - Plot height in pixels.
+ * @param containerWidth - Full chart container width in pixels.
+ * @returns Grid-line positions along the value axis.
+ */
 function computeGridLines(innerWidth: number, innerHeight: number, containerWidth: number) {
   innerWidthRef.value = innerWidth
   innerHeightRef.value = innerHeight
@@ -288,12 +376,22 @@ function computeGridLines(innerWidth: number, innerHeight: number, containerWidt
   return gridLines.value
 }
 
+/**
+ * Finds the legend index used to dim bars outside the hovered series.
+ * @param bar - Rendered bar and its series metadata.
+ * @returns The matching legend index, or null for a bar without a matching series.
+ */
 function getBarSeriesIndex(bar: BarRect): number | null {
   if (!bar.seriesName) return null
   const idx = legendItems.value.findIndex((item) => item.label === bar.seriesName)
   return idx >= 0 ? idx : null
 }
 
+/**
+ * Anchors a tooltip to the center of the event target, falling back to the pointer.
+ * @param e - Mouse event from a bar.
+ * @returns Viewport coordinates for the tooltip anchor.
+ */
 function getTooltipAnchor(e: MouseEvent): { x: number; y: number } {
   const target = e.currentTarget
   if (!(target instanceof Element)) return { x: e.clientX, y: e.clientY }
@@ -304,7 +402,13 @@ function getTooltipAnchor(e: MouseEvent): { x: number; y: number } {
   }
 }
 
+/**
+ * Highlights the category and, when enabled, shows the hovered bar's tooltip.
+ * @param e - Mouse entry event from the bar.
+ * @param bar - Hovered bar and its tooltip data.
+ */
 function onBarEnter(e: MouseEvent, bar: BarRect) {
+  hoveredCategoryLabel.value = bar.label
   if (!props.showTooltip) return
   const anchor = getTooltipAnchor(e)
   tooltip.show(anchor.x, anchor.y, {
@@ -315,7 +419,13 @@ function onBarEnter(e: MouseEvent, bar: BarRect) {
   })
 }
 
+/**
+ * Updates the category highlight and tooltip as the pointer moves over a bar.
+ * @param e - Mouse movement event from the bar.
+ * @param bar - Hovered bar and its tooltip data.
+ */
 function onBarMove(e: MouseEvent, bar: BarRect) {
+  hoveredCategoryLabel.value = bar.label
   if (!props.showTooltip) return
   const anchor = getTooltipAnchor(e)
   tooltip.show(anchor.x, anchor.y, {
@@ -326,7 +436,9 @@ function onBarMove(e: MouseEvent, bar: BarRect) {
   })
 }
 
+/** Clears category and legend hover state and schedules the tooltip to hide. */
 function onChartLeave() {
+  hoveredCategoryLabel.value = null
   hoveredIndex.value = null
   tooltip.hide()
 }
