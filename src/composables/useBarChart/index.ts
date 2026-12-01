@@ -132,6 +132,7 @@ interface NormalizedGroup {
  * @param {Ref<number> | ComputedRef<number>} innerHeight - Inner SVG height (after margin subtraction).
  * @param {Ref<string | Function> | ComputedRef<string | Function>} [xTickFormatter='~s'] - D3 format string or formatter function for x-axis numeric ticks.
  * @param {Ref<string | Function> | ComputedRef<string | Function>} [yTickFormatter='~s'] - D3 format string or formatter function for y-axis numeric ticks.
+ * @param {Ref<boolean> | ComputedRef<boolean>} [percentageAxis] - Use a 0–100 value domain unless data exceeds 100.
  *
  * @returns {{ data: BarData, categoryScale: ScaleBand<string>, valueScale: ScaleLinear<number, number>, xAxis: any, yAxis: any, bars: ComputedRef<BarRect[]>, legendItems: ComputedRef<ChartLegendItem[]>, gridLines: ComputedRef<number[]> }} Reactive computed values:
  *   - categoryScale: ScaleBand for category axis
@@ -163,6 +164,7 @@ export function useBarChart(
   yTickFormatter:
     | Ref<string | ((v: number) => string)>
     | ComputedRef<string | ((v: number) => string)> = computed(() => '~s'),
+  percentageAxis: Ref<boolean> | ComputedRef<boolean> = computed(() => false),
 ) {
   const isVertical = computed(() => orientation.value === 'vertical')
   const isStacked = computed(() => mode.value === 'stacked')
@@ -264,9 +266,11 @@ export function useBarChart(
 
   // Value scale (linear)
   const valueScale = computed<ScaleLinear<number, number>>(() => {
-    const linear = scaleLinear<number, number>()
-      .domain([0, maxValue.value * 1.05])
-      .nice()
+    // Stacked decimal values can sum to slightly more than 100 due to floating-point rounding.
+    const isWithinPercentageRange = maxValue.value <= 100 + 100 * Number.EPSILON * 8
+    const linear = percentageAxis.value && isWithinPercentageRange
+      ? scaleLinear<number, number>().domain([0, 100])
+      : scaleLinear<number, number>().domain([0, maxValue.value * 1.05]).nice()
     return isVertical.value
       ? linear.range([innerHeight.value, 0])
       : linear.range([0, innerWidth.value])
