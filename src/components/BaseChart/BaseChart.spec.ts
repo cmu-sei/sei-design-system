@@ -135,7 +135,7 @@ describe('BaseChart', () => {
     wrapper.unmount()
   })
 
-  it('positions each axis title eight pixels from its rendered tick labels', async () => {
+  it('accounts for the HTML line box when positioning the bottom x-axis title', async () => {
     const htmlRect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
       if (this.classList.contains('relative')) return new DOMRect(0, 0, 480, 240)
       if (this.classList.contains('rotate-180')) return new DOMRect(0, 0, 24, 100)
@@ -164,7 +164,7 @@ describe('BaseChart', () => {
 
     expect(wrapper.find('.sds-chart-axis[data-orientation="x"] .tick text').element.getBoundingClientRect().bottom)
       .toBe(116)
-    expect(wrapper.find('.sds-axis-label.absolute:not(.flex)').attributes('style')).toContain('top: 124px')
+    expect(wrapper.find('.sds-axis-label.absolute:not(.flex)').attributes('style')).toContain('top: 120px')
     expect(wrapper.find('.sds-chart-axis[data-orientation="y"] .tick text').element.getBoundingClientRect().left)
       .toBe(32)
     const yLabelContainer = wrapper.find('.absolute.flex.items-center')
@@ -219,7 +219,8 @@ describe('BaseChart', () => {
     await wrapper.setProps({ xAxisLabel: 'Hour', yAxisLabel: 'Day' })
     await nextTick()
     await nextTick()
-    expect(container?.style.paddingBottom).toBe('70px')
+    expect(container?.style.paddingBottom).toBe('66px')
+    expect(wrapper.find('.sds-axis-label.absolute:not(.flex)').attributes('style')).toContain('top: 86px')
     expect(wrapper.find('.absolute.flex.items-center').attributes('style')).toContain('top: 6px')
     wrapper.unmount()
   })

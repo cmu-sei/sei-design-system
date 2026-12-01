@@ -292,7 +292,8 @@ function updateAxisLabelLayout() {
         ? xTickTop
         : svgTop + props.margin.top) - 8 - labelHeight
       : Number.isFinite(xTickBottom)
-        ? xTickBottom + 8
+        // The title's line-height adds visible space, so use a smaller offset below SVG ticks.
+        ? xTickBottom + 4
         : svgBottom - props.margin.bottom + 22
     const plotWidth = props.xAxisLabelPlotWidth ?? svgRect.width - props.margin.left - props.margin.right
     const plotCenter = props.margin.left + plotWidth / 2
