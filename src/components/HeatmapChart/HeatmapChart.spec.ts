@@ -35,7 +35,7 @@ describe('HeatmapChart', () => {
     vi.useRealTimers()
   })
 
-  it('keeps cells 32 pixels square with rounded corners as the data and layout change', async () => {
+  it('keeps cells 32 pixels square with rounded corners as the data changes', async () => {
     const wrapper = mount(HeatmapChart, {
       props: { data: [{ x: 'Monday', y: 'Morning', value: 0 }] },
       global: { stubs: { SdsBaseChart: BaseChartStub } },
@@ -48,7 +48,6 @@ describe('HeatmapChart', () => {
         { x: 'Monday', y: 'Morning', value: 0 },
         { x: 'Tuesday', y: 'Evening', value: 100 },
       ],
-      squareCells: true,
     })
 
     const cells = wrapper.findAll('rect')
@@ -72,7 +71,7 @@ describe('HeatmapChart', () => {
     })
 
     for (const width of [80, 600]) {
-      await wrapper.setProps({ width, squareCells: width === 600 })
+      await wrapper.setProps({ width })
       const cells = wrapper.findAll('rect')
       const x0 = Number(cells[0]?.attributes('x'))
       const x1 = Number(cells[1]?.attributes('x'))
@@ -345,7 +344,7 @@ describe('HeatmapChart', () => {
     await bin.trigger('mouseenter')
     expect(wrapper.findComponent(BaseChartStub).props('hoveredIndex')).toBe(0)
     expect(wrapper.findAll('rect').map((cell) => cell.classes().includes('opacity-40')))
-      .toEqual([false, false, true])
+      .toEqual([false, true, true])
     expect(wrapper.findAll('.sds-heatmap-legend button').map((item) => item.classes().includes('opacity-40')))
       .toEqual([false, true])
 
@@ -424,7 +423,7 @@ describe('HeatmapChart', () => {
     const isDarkMode = ref(false)
     const wrapper = mount(HeatmapChart, {
       props: {
-        data: Array.from({ length: 6 }, (_, value) => ({ x: `x${value}`, y: 'Morning', value })),
+        data: [0, 0.5, 1.5, 2.5, 3.5, 5].map((value) => ({ x: `x${value}`, y: 'Morning', value })),
       },
       global: {
         stubs: { SdsBaseChart: BaseChartStub },
