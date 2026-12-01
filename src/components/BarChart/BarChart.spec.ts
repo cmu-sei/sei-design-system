@@ -6,7 +6,7 @@ import Component from './BarChart.vue'
 
 const BaseChartStub = {
   name: 'BaseChart',
-  props: ['xAxis', 'yAxis', 'xAxisLabel', 'yAxisLabel', 'tooltipVisible'],
+  props: ['xAxis', 'yAxis', 'xAxisLabel', 'yAxisLabel', 'tooltipVisible', 'margin'],
   template: `
     <div>
       <svg>
@@ -27,6 +27,7 @@ describe('BarChart', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
+    vi.useRealTimers()
   })
 
   it.each([
@@ -346,5 +347,61 @@ describe('BarChart', () => {
       xAxisLabel: 'Year',
       yAxisLabel: 'Percentage',
     })
+  })
+
+  it('retains the default left margin for horizontal charts without category labels', () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    const wrapper = mount(Component, {
+      props: { orientation: 'horizontal', data: [{ label: 'A', value: 1 }] },
+      global: { stubs: { SdsBaseChart: BaseChartStub } },
+    })
+
+    expect(wrapper.findComponent(BaseChartStub).props('margin').left).toBe(72)
+  })
+
+  it('formats tooltip values with the tooltip formatter and hides tooltips when disabled', async () => {
+    const wrapper = mount(Component, {
+      props: {
+        data: [{ label: 'First', value: 20 }, { label: 'Second', value: 40 }],
+        tooltipValueFormat: (value: number) => `$${value.toFixed(2)}`,
+      },
+      slots: {
+        tooltip: '<template #tooltip="{ data, formatValue }"><output>{{ data.label }}: {{ formatValue(data.value) }}</output></template>',
+      },
+      global: { stubs: { SdsBaseChart: BaseChartStub } },
+    })
+    const bar = wrapper.get('rect[role="img"]')
+
+    await bar.trigger('mouseenter')
+    expect(wrapper.get('output').text()).toBe('First: $20.00')
+
+    await wrapper.findAll('rect[role="img"]')[1]?.trigger('mousemove')
+    expect(wrapper.get('output').text()).toBe('Second: $40.00')
+
+    await wrapper.setProps({ showTooltip: false })
+    await bar.trigger('mousemove')
+    expect(wrapper.find('output').exists()).toBe(false)
+  })
+
+  it('hides the tooltip and category highlight after leaving the chart', async () => {
+    vi.useFakeTimers()
+    const wrapper = mount(Component, {
+      props: { data: [{ label: 'First', value: 20 }] },
+      slots: {
+        tooltip: '<template #tooltip="{ data }"><output>{{ data.label }}</output></template>',
+      },
+      global: { stubs: { SdsBaseChart: BaseChartStub } },
+    })
+
+    await wrapper.get('rect[role="img"]').trigger('mouseenter')
+    expect(wrapper.get('output').text()).toBe('First')
+    expect(wrapper.find('[data-id="sds-bar-chart-hover-background"]').exists()).toBe(true)
+
+    await wrapper.get('.sds-bar-chart').trigger('mouseleave')
+    vi.advanceTimersByTime(120)
+    await nextTick()
+
+    expect(wrapper.find('output').exists()).toBe(false)
+    expect(wrapper.find('[data-id="sds-bar-chart-hover-background"]').exists()).toBe(false)
   })
 })

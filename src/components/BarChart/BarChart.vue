@@ -239,7 +239,7 @@ const resolvedMargin = computed<ChartMargin>(() => {
   const ideal = Math.ceil(measuredPx) + 20
   // Limit measured label space to 40% of the container, while retaining the default minimum.
   const cap = containerWidthRef.value > 0 ? Math.floor(containerWidthRef.value * 0.4) : ideal
-  const left = Math.min(ideal, Math.max(DEFAULT_BAR_CHART_MARGIN.left, cap))
+  const left = Math.max(DEFAULT_BAR_CHART_MARGIN.left, Math.min(ideal, cap))
   return { ...DEFAULT_BAR_CHART_MARGIN, left }
 })
 
