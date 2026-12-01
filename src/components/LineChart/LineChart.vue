@@ -13,7 +13,7 @@
         items: resolvedLegendItems,
         orientation: props.legendOrientation,
         position: resolvedLegendPosition,
-        swatchShape: 'circle',
+        swatchShape: legendSwatchShape,
       }"
       :show-legend="showLegend"
       :title="props.title"
@@ -125,6 +125,7 @@
             :label="tooltip.data.value.xLabel"
             :datapoint="resolvedFormatter(tooltip.data.value.value)"
             :color="tooltipColor"
+            :swatch-shape="legendSwatchShape"
           />
         </slot>
       </template>
@@ -243,6 +244,8 @@ const props = withDefaults(defineProps<LineChartProps>(), {
   legendOrientation: 'horizontal',
   legendPosition: 'bottom-left',
 })
+
+const legendSwatchShape = 'circle' as const
 
 /** Reactive line-chart data source passed to the composable. */
 const dataRef = computed(() => props.data)

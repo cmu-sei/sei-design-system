@@ -17,7 +17,8 @@
         <span
           v-if="props.color"
           data-id="sds-chart-tooltip-swatch"
-          class="block h-2 w-2 shrink-0 rounded-xs"
+          class="block h-2 w-2 shrink-0"
+          :class="props.swatchShape === 'circle' ? 'rounded-full' : 'rounded-xs'"
           :style="{ backgroundColor: props.color }"
           aria-hidden="true"
         />
@@ -40,6 +41,8 @@
 </template>
 
 <script setup lang="ts">
+import type { ChartSwatchShape } from '../ChartLegend/ChartLegend.vue'
+
 interface ChartTooltipContentProps {
   /** Primary heading describing the hovered item. */
   title: string
@@ -49,6 +52,8 @@ interface ChartTooltipContentProps {
   datapoint: string | number
   /** Resolved chart color used for the optional swatch. */
   color?: string
+  /** Shape of the color swatch, matching the corresponding chart legend. @default 'square' */
+  swatchShape?: ChartSwatchShape
 }
 
 defineOptions({ name:

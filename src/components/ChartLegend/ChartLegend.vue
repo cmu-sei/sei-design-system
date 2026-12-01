@@ -44,6 +44,8 @@ export interface ChartLegendItem {
   color?: string
 }
 
+export type ChartSwatchShape = 'square' | 'circle'
+
 export type ChartLegendOrientation = 'horizontal' | 'vertical'
 
 export type ChartLegendPosition = 'top-left'
@@ -61,7 +63,7 @@ export interface ChartLegendProps {
   /** Legend items layout direction. @default 'horizontal' */
   orientation?: ChartLegendOrientation
   /** Shape and size of colored legend swatches. Circle swatches are 12px; square swatches retain their 14px size. @default 'square' */
-  swatchShape?: 'square' | 'circle'
+  swatchShape?: ChartSwatchShape
   /** Legend position relative to the chart. @default 'bottom-left' */
   position?: ChartLegendPosition
 }
