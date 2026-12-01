@@ -126,6 +126,7 @@
           :items="props.legend.items"
           :hovered-index="props.hoveredIndex"
           :orientation="props.legend.orientation"
+          :swatch-shape="props.legend.swatchShape"
           :position="props.legend.position"
           @update:hovered-index="emit('update:hoveredIndex', $event)"
         />

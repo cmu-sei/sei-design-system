@@ -11,7 +11,8 @@
       :legend="{
         items: legendItems,
         orientation: props.legendOrientation,
-        position: props.legendPosition
+        position: props.legendPosition,
+        swatchShape: 'circle',
       }"
       :show-legend="props.showLegend"
       :title="props.title"

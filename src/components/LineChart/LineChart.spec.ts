@@ -477,6 +477,11 @@ describe('LineChart.vue', () => {
       expect(baseChart.props('legend').items).toHaveLength(2)
     })
 
+    it('uses 12px circular swatches for line series legend items', () => {
+      const baseChart = createWrapper({ data: multiSeries, showLegend: true }).findComponent({ name: 'BaseChart' })
+      expect(baseChart.props('legend').swatchShape).toBe('circle')
+    })
+
     it('legend items carry the correct series labels', () => {
       const baseChart = createWrapper({ data: multiSeries, showLegend: true }).findComponent({ name: 'BaseChart' })
       const labels = baseChart.props('legend').items.map((item: { label: string }) => item.label)

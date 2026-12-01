@@ -13,6 +13,7 @@
         items: resolvedLegendItems,
         orientation: props.legendOrientation,
         position: resolvedLegendPosition,
+        swatchShape: 'circle',
       }"
       :show-legend="showLegend"
       :title="props.title"

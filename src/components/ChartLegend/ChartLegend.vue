@@ -21,7 +21,8 @@
         >
           <span
             v-if="item.color"
-            class="inline-block h-3.5 w-3.5 shrink-0 rounded-xs"
+            class="inline-block shrink-0"
+            :class="props.swatchShape === 'circle' ? 'h-3 w-3 rounded-full' : 'h-3.5 w-3.5 rounded-xs'"
             :style="{ backgroundColor: item.color }"
             aria-hidden="true"
           />
@@ -59,6 +60,8 @@ export interface ChartLegendProps {
   hoveredIndex?: number | null
   /** Legend items layout direction. @default 'horizontal' */
   orientation?: ChartLegendOrientation
+  /** Shape and size of colored legend swatches. Circle swatches are 12px; square swatches retain their 14px size. @default 'square' */
+  swatchShape?: 'square' | 'circle'
   /** Legend position relative to the chart. @default 'bottom-left' */
   position?: ChartLegendPosition
 }
@@ -70,6 +73,7 @@ defineOptions({
 const props = withDefaults(defineProps<ChartLegendProps>(), {
   items: () => [],
   orientation: 'horizontal',
+  swatchShape: 'square',
   hoveredIndex: null,
   position: 'bottom-left',
 })
