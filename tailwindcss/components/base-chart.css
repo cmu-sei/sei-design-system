@@ -1,8 +1,0 @@
-@layer base {
-  .sds-base-chart {
-    .sds-axis-label {
-      @apply sds-theme-forge:font-sans;
-      @apply sds-theme-plaid:font-serif;
-    }
-  }
-}

@@ -176,10 +176,7 @@ describe('HeatmapChart', () => {
     await wrapper.vm.$nextTick()
 
     const svg = wrapper.find('svg')
-    expect(svg.classes()).toEqual(expect.arrayContaining([
-      '[&_.sds-chart-axis_.domain]:hidden',
-      '[&_.sds-chart-axis_.tick_line]:hidden',
-    ]))
+    expect(wrapper.find('.sds-heatmap-chart').exists()).toBe(true)
     expect(svg.findAll('.tick text').map((label) => label.text())).toEqual(['x', 'y'])
     wrapper.unmount()
   })

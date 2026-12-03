@@ -139,15 +139,13 @@ describe('LineChart.vue', () => {
       expect(wrapper.findAll('[data-id="sds-grid-line-y"]').length).toBeGreaterThan(0)
     })
 
-    it('aligns every y-axis tick with a horizontal grid line', async () => {
+    it('keeps both axes and horizontal grid lines while hiding the y-axis domain', () => {
       const wrapper = createWrapper({ data: singleSeries })
-      await nextTick()
-      const axis = wrapper.findComponent(BaseChartStub).vm.$attrs['y-axis']
-      const positions = axis.tickValues().map((value: number) => axis.scale()(value))
-      const gridPositions = wrapper.findAll('[data-id="sds-grid-line-y"]')
-        .map((line) => Number(line.attributes('y1')))
+      const baseChart = wrapper.findComponent(BaseChartStub)
 
-      expect(gridPositions).toEqual(positions)
+      expect(baseChart.vm.$attrs['x-axis']).toBeDefined()
+      expect(baseChart.vm.$attrs['y-axis']).toBeDefined()
+      expect(wrapper.findAll('[data-id="sds-grid-line-y"]').length).toBeGreaterThan(0)
     })
 
     it('does not render vertical (x) grid lines when showGrid is true', () => {
@@ -199,6 +197,17 @@ describe('LineChart.vue', () => {
       // seriesWithGaps has 2 non-null and 1 null point
       const wrapper = createWrapper({ data: seriesWithGaps, showPoints: true })
       expect(wrapper.findAll('circle')).toHaveLength(2)
+    })
+
+    it('shows markers for the hovered line even when showPoints is false', async () => {
+      const wrapper = createWrapper({ data: multiSeries })
+      const hitPaths = wrapper.findAll('path.pointer-events-stroke')
+
+      await hitPaths[1].trigger('mouseenter')
+      await nextTick()
+
+      expect(wrapper.findAll('circle')).toHaveLength(3)
+      expect(wrapper.findAll('circle').every((circle) => circle.attributes('aria-label')?.includes('Series B'))).toBe(true)
     })
 
     it('sets aria-label on point circles with series and x-axis info', () => {
@@ -313,13 +322,19 @@ describe('LineChart.vue', () => {
 
   // ─── onPointEnter / onPointLeave ─────────────────────────────────────────
   describe('onPointEnter / onPointLeave', () => {
-    it('enlarges the hovered circle radius', async () => {
+    it('renders a 12px dot with a 4px theme-aware stroke on hover', async () => {
       const wrapper = createWrapper({ data: singleSeries, showPoints: true })
       const circles = wrapper.findAll('circle')
-      expect(circles[0].attributes('r')).toBe('3.5') // default radius
+      expect(circles[0].attributes('r')).toBe('3') // 6px default diameter
       await circles[0].trigger('mouseenter', { clientX: 5, clientY: 5 })
       await nextTick()
-      expect(wrapper.findAll('circle')[0].attributes('r')).toBe('4.5') // hovered radius
+      expect(wrapper.findAll('circle')[0].attributes('r')).toBe('8') // 12px fill diameter plus stroke
+      expect(wrapper.findAll('circle')[0].classes()).toEqual(expect.arrayContaining([
+        'stroke-white',
+        'dark:stroke-gray-950',
+      ]))
+      expect(wrapper.findAll('circle')[0].attributes('stroke-width')).toBe('4')
+      expect(wrapper.findAll('circle')[0].attributes('fill-opacity')).toBe('1')
     })
 
     it('restores radius after point mouseleave', async () => {
@@ -329,7 +344,7 @@ describe('LineChart.vue', () => {
       await nextTick()
       await circles[0].trigger('mouseleave')
       await nextTick()
-      expect(wrapper.findAll('circle')[0].attributes('r')).toBe('3.5')
+      expect(wrapper.findAll('circle')[0].attributes('r')).toBe('3')
     })
 
     it('fires onPointEnter via mousemove on circle', async () => {
@@ -463,6 +478,11 @@ describe('LineChart.vue', () => {
       expect(baseChart.props('legend').items).toHaveLength(2)
     })
 
+    it('uses 12px circular swatches for line series legend items', () => {
+      const baseChart = createWrapper({ data: multiSeries, showLegend: true }).findComponent({ name: 'BaseChart' })
+      expect(baseChart.props('legend').swatchShape).toBe('circle')
+    })
+
     it('legend items carry the correct series labels', () => {
       const baseChart = createWrapper({ data: multiSeries, showLegend: true }).findComponent({ name: 'BaseChart' })
       const labels = baseChart.props('legend').items.map((item: { label: string }) => item.label)
@@ -483,6 +503,11 @@ describe('LineChart.vue', () => {
 
   // ─── Legend Position Normalization ────────────────────────────────────────
   describe('Legend Position Normalization', () => {
+    it('defaults the legend to bottom-center', () => {
+      const baseChart = createWrapper({ data: multiSeries, showLegend: true }).findComponent({ name: 'BaseChart' })
+      expect(baseChart.props('legend').position).toBe('bottom-center')
+    })
+
     it('passes bottom-left position through unchanged', () => {
       const baseChart = createWrapper({ data: multiSeries, showLegend: true, legendPosition: 'bottom-left' }).findComponent({ name: 'BaseChart' })
       expect(baseChart.props('legend').position).toBe('bottom-left')

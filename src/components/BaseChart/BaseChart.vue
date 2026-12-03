@@ -98,7 +98,7 @@
         >
           <span
             ref="yAxisLabelRef"
-            class="sds-axis-label rotate-180 whitespace-nowrap text-sm font-semibold text-gray-900 dark:text-gray-300 [writing-mode:vertical-rl]"
+            class="sds-axis-label rotate-180 whitespace-nowrap text-gray-900 dark:text-gray-300 [writing-mode:vertical-rl]"
           >
             {{ props.yAxisLabel }}
           </span>
@@ -106,7 +106,7 @@
         <div
           v-if="props.xAxisLabel"
           ref="xAxisLabelRef"
-          class="sds-axis-label absolute text-sm font-semibold text-gray-900 dark:text-gray-300"
+          class="sds-axis-label absolute text-gray-900 dark:text-gray-300"
           :style="xAxisLabelStyle"
         >
           {{ props.xAxisLabel }}
@@ -126,6 +126,7 @@
           :items="props.legend.items"
           :hovered-index="props.hoveredIndex"
           :orientation="props.legend.orientation"
+          :swatch-shape="props.legend.swatchShape"
           :position="props.legend.position"
           @update:hovered-index="emit('update:hoveredIndex', $event)"
         />
@@ -291,7 +292,8 @@ function updateAxisLabelLayout() {
         ? xTickTop
         : svgTop + props.margin.top) - 8 - labelHeight
       : Number.isFinite(xTickBottom)
-        ? xTickBottom + 8
+        // The title's line-height adds visible space, so use a smaller offset below SVG ticks.
+        ? xTickBottom + 4
         : svgBottom - props.margin.bottom + 22
     const plotWidth = props.xAxisLabelPlotWidth ?? svgRect.width - props.margin.left - props.margin.right
     const plotCenter = props.margin.left + plotWidth / 2
