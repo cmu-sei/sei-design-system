@@ -11,7 +11,8 @@
       :legend="{
         items: legendItems,
         orientation: props.legendOrientation,
-        position: props.legendPosition
+        position: props.legendPosition,
+        swatchShape: legendSwatchShape,
       }"
       :show-legend="props.showLegend"
       :title="props.title"
@@ -89,6 +90,7 @@
             :title="tooltip.data.value.label"
             :datapoint="resolvedFormatter(tooltip.data.value.value)"
             :color="tooltipColor"
+            :swatch-shape="legendSwatchShape"
           />
         </slot>
       </template>
@@ -160,6 +162,8 @@ const props = withDefaults(defineProps<PieChartProps>(), {
   legendOrientation: 'horizontal',
   legendPosition: 'bottom-left'
 })
+
+const legendSwatchShape = 'circle' as const
 
 function resolveFormat(vf: string | ((v: number) => string) | undefined): (v: number) => string {
   if (!vf) return (v: number) => `${v}%`

@@ -13,6 +13,7 @@
         items: resolvedLegendItems,
         orientation: props.legendOrientation,
         position: resolvedLegendPosition,
+        swatchShape: legendSwatchShape,
       }"
       :show-legend="showLegend"
       :title="props.title"
@@ -38,7 +39,7 @@
               :y1="y"
               :x2="innerWidth"
               :y2="y"
-              class="stroke-current text-gray-100 dark:text-gray-900 pointer-events-none"
+              class="stroke-current text-gray-100 dark:text-gray-800 pointer-events-none"
               role="none"
               stroke-width="1"
             />
@@ -86,18 +87,22 @@
             @mousemove="onLineEnter(i)"
           />
 
-          <template v-if="props.showPoints">
+          <template v-if="visiblePointMarkers.length > 0">
             <circle
-              v-for="point in pointMarkers"
+              v-for="point in visiblePointMarkers"
               :key="point.key"
               :cx="point.cx"
               :cy="point.cy"
-              :r="hoveredPointKey === point.key ? 4.5 : 3.5"
-              class="fill-current stroke-current pointer-events-all transition-[opacity,color] duration-150"
-              style="transition: r 120ms ease, opacity 150ms ease, color 150ms ease;"
-              :class="[getLineColorClass(point.seriesIndex), getLineOpacityClass(point.seriesIndex)]"
-              :fill-opacity="0.35"
-              :stroke-width="1"
+              :r="hoveredPointKey === point.key ? 8 : 3"
+              :stroke-width="hoveredPointKey === point.key ? 4 : 0"
+              class="fill-current pointer-events-all transition-[opacity,color] duration-150"
+              style="transition: r 120ms ease, opacity 150ms ease, color 150ms ease, stroke-width 120ms ease;"
+              :class="[
+                getLineColorClass(point.seriesIndex),
+                getLineOpacityClass(point.seriesIndex),
+                hoveredPointKey === point.key ? 'stroke-white dark:stroke-gray-950' : '',
+              ]"
+              :fill-opacity="1"
               role="img"
               :aria-label="`${point.seriesLabel} at ${point.xLabel}: ${resolvedFormatter(point.value)}`"
               @mouseenter="(event) => onPointEnter(event, point)"
@@ -123,6 +128,7 @@
             :label="tooltip.data.value.xLabel"
             :datapoint="resolvedFormatter(tooltip.data.value.value)"
             :color="tooltipColor"
+            :swatch-shape="legendSwatchShape"
           />
         </slot>
       </template>
@@ -187,7 +193,7 @@ interface LineChartProps {
   yTickFormatter?: string | ((value: number) => string)
   /** Tooltip value formatter. Falls back to yTickFormatter when omitted. */
   tooltipValueFormat?: string | ((value: number) => string)
-  /** Shows point markers at each non-null datum. @default false */
+  /** Shows point markers at each non-null datum; hovered line markers show regardless. @default false */
   showPoints?: boolean
   /** Number of lines allowed before monochrome mode is enabled. */
   lineCountThreshold?: number
@@ -195,7 +201,7 @@ interface LineChartProps {
   showLegend?: boolean
   /** Legend layout direction. @default 'horizontal' */
   legendOrientation?: ChartLegendOrientation
-  /** Legend position within the legend container. @default 'bottom-left' */
+  /** Legend position within the legend container. @default 'bottom-center' */
   legendPosition?: ChartLegendPosition
 }
 
@@ -239,8 +245,10 @@ const props = withDefaults(defineProps<LineChartProps>(), {
   lineCountThreshold: 6,
   showLegend: false,
   legendOrientation: 'horizontal',
-  legendPosition: 'bottom-left',
+  legendPosition: 'bottom-center',
 })
+
+const legendSwatchShape = 'circle' as const
 
 /** Reactive line-chart data source passed to the composable. */
 const dataRef = computed(() => props.data)
@@ -347,6 +355,9 @@ const pointMarkers = computed<LinePointMarker[]>(() =>
         cy: yScale.value(point.y ?? 0),
       })),
   ),
+)
+const visiblePointMarkers = computed(() =>
+  pointMarkers.value.filter((point) => props.showPoints || hoveredIndex.value === point.seriesIndex),
 )
 
 /**

@@ -20,10 +20,19 @@ describe('ChartTooltipContent', () => {
     expect(datapoint.text()).toBe('42%')
     expect(datapoint.classes()).toEqual(expect.arrayContaining(['text-xs', 'leading-none', 'text-gray-900', 'dark:text-gray-100', 'font-semibold']))
     expect(swatch.attributes('style')).toContain('background-color: rgb(18, 52, 86)')
+    expect(swatch.classes()).toContain('rounded-xs')
     expect(swatch.attributes('aria-hidden')).toBe('true')
     expect(wrapper.find('[data-id="sds-chart-tooltip-content"]').classes()).toContain('gap-y-3')
     expect(wrapper.find('[data-id="sds-chart-tooltip-details"]').classes())
       .toEqual(expect.arrayContaining(['justify-between', 'gap-x-6', 'w-full']))
+  })
+
+  it('renders a circular swatch when requested by the chart', () => {
+    const wrapper = mount(Component, {
+      props: { title: 'Series', datapoint: '42%', color: '#123456', swatchShape: 'circle' },
+    })
+
+    expect(wrapper.find('[data-id="sds-chart-tooltip-swatch"]').classes()).toContain('rounded-full')
   })
 
   it('omits the label and optional swatch when absent while preserving a zero datapoint', () => {

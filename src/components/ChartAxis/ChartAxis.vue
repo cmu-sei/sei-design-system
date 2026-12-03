@@ -320,5 +320,4 @@ function computeLinesFallback(fullText: string, maxWidth: number, fontSize: numb
   lines.push(line.join(' '))
   return lines
 }
-
 </script>

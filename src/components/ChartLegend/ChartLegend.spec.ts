@@ -14,6 +14,15 @@ describe('ChartLegend', () => {
     expect(wrapper.find('li').text()).toContain('Revenue')
   })
 
+  it('renders a 12 by 12 rounded color swatch when circle shape is selected', () => {
+    const wrapper = mount(ChartLegend, {
+      props: { items: [{ label: 'Series A', color: '#123456' }], swatchShape: 'circle' },
+    })
+
+    const swatch = wrapper.find('li > span[aria-hidden="true"]')
+    expect(swatch.classes()).toEqual(expect.arrayContaining(['h-3', 'w-3', 'rounded-full']))
+  })
+
   it('does not render a color swatch when the item has no color', () => {
     const wrapper = mount(ChartLegend, {
       props: { items: [{ label: 'Revenue' }] },

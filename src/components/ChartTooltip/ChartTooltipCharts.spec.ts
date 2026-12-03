@@ -57,6 +57,7 @@ describe('chart default tooltips', () => {
     expect(parts.label.text()).toBe('Revenue')
     expect(parts.datapoint).toBe('42')
     expect(parts.swatch.exists()).toBe(true)
+    expect(parts.swatch.classes()).toContain('rounded-xs')
   })
 
   it('shows the series, x label, and formatted point with its color for a multicolor line chart', async () => {
@@ -78,6 +79,7 @@ describe('chart default tooltips', () => {
     expect(parts.label.text()).toBe('January')
     expect(parts.datapoint).toBe('$42')
     expect(parts.swatch.exists()).toBe(true)
+    expect(parts.swatch.classes()).toContain('rounded-full')
     expect(parts.swatch.attributes('style')).toContain('var(--color-blue-400)')
   })
 
@@ -138,6 +140,7 @@ describe('chart default tooltips', () => {
     expect(parts.label.text()).toBe('Morning')
     expect(parts.datapoint).toBe('0')
     expect(parts.swatch.exists()).toBe(true)
+    expect(parts.swatch.classes()).toContain('rounded-xs')
   })
 
   it('shows the slice, formatted value, and rendered slice color for a multicolor pie', async () => {
@@ -153,6 +156,7 @@ describe('chart default tooltips', () => {
     expect(parts.label.exists()).toBe(false)
     expect(parts.datapoint).toBe('42%')
     expect(parts.swatch.exists()).toBe(true)
+    expect(parts.swatch.classes()).toContain('rounded-full')
     expect(parts.swatch.attributes('style')).toBe(`background-color: ${slice.attributes('fill')};`)
   })
 
