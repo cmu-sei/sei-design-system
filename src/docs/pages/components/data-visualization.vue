@@ -930,8 +930,10 @@
           Generated sample commit counts for every month from 2021 through 2026. Month ticks use
           abbreviations; a few months, including January 2021, are fixed at zero to demonstrate that
           zero uses the first palette color (gray-50 in light mode and blue-800 in dark mode). Hover
-          over a cell to see the full month and year, its color, and the commit count. Other sample
-          values are generated each time the page loads.
+          over a cell to see the full month and year, its color, and the commit count. Select a cell
+          to display its data: the <code>cell-click</code> event passes the original
+          <code>{ x, y, value }</code> object to the listener. Other sample values are generated each
+          time the page loads.
         </p>
 
         <div class="not-prose mt-6 overflow-x-auto">
@@ -946,6 +948,7 @@
             title="Monthly Commits by Year, 2021-2026"
             x-axis-label="Month"
             y-axis-label="Year"
+            @cell-click="onHeatmapCellClick"
           >
             <template #tooltip="{ data }">
               <SdsChartTooltipContent
@@ -1612,6 +1615,7 @@
 <script setup lang="ts">
 import type { AxisDomain } from '@/lib/d3'
 import type { BarItem, BarSeries } from '@/composables/useBarChart'
+import type { HeatmapCell } from '@/composables/useHeatmapChart'
 import type { LineSeries } from '@/composables/useLineChart'
 import type { PieSlice } from '@/composables/usePieChart'
 import type { TableField, TableItem } from '../../../components/Table/Table.vue';
@@ -1854,6 +1858,10 @@ const browserLineTrendManySeries: LineSeries[] = [
  */
 
 const commitMonthTickFormatter = (value: AxisDomain): string => String(value).slice(0, 3)
+
+function onHeatmapCellClick(cell: HeatmapCell) {
+  alert(JSON.stringify(cell, null, 2))
+}
 
 /**
  * Pie Chart(s)
