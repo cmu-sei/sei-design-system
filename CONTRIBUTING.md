@@ -97,9 +97,9 @@ All source files use TypeScript with `strict: true`. Key rules (see `.github/ins
 - Add JSDoc comments on all public/exported APIs with `@param` and `@returns`.
 - Avoid type assertions (`as` or `!`).
 
-The exact `vue-tsc` version in `package.json` is intentional. Version `3.3.14` incorrectly infers refs and template-local scopes in valid examples. Keep the pin until a replacement passes `npm run typecheck` against the full project.
+The exact `vue-tsc` version in `package.json` is intentional. Before updating the pin, run `npm run typecheck` against the full project to catch regressions in Vue template inference.
 
-TypeScript remains on version 6 because `typescript-eslint` 8.73 supports TypeScript versions below 6.1, not TypeScript 7.
+TypeScript remains on version 6 because `typescript-eslint` requires a version below 6.1, and `vue-tsc` uses the TypeScript 6 compiler API to check Vue single-file components.
 
 ### Vue Components
 

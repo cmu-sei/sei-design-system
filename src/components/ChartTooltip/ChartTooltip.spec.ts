@@ -27,10 +27,10 @@ describe('ChartTooltip', () => {
     expect(wrapper.find('span').exists()).toBe(false)
 
     await wrapper.setProps({ visible: true })
-    const tooltip = wrapper.find('div.fixed')
+    const tooltip = wrapper.get<HTMLDivElement>('div.fixed')
     expect(tooltip.text()).toBe('January: 42')
     expect(tooltip.classes()).toContain('p-3')
-    expect(tooltip.attributes('style')).toContain('translate3d(70px, 80px, 0)')
+    expect(tooltip.element.style.transform).toBe('translate3d(70px, 80px, 0px)')
     expect(tooltip.attributes('style')).toContain('overflow-wrap: anywhere')
     expect(wrapper.find('svg').exists()).toBe(false)
 
@@ -43,7 +43,7 @@ describe('ChartTooltip', () => {
       slots: { default: 'Datapoint' },
     })
     await vi.waitFor(() => {
-      expect(wrapper.find('div.fixed').attributes('style')).toContain('translate3d(160px, 80px, 0)')
+      expect(wrapper.get<HTMLDivElement>('div.fixed').element.style.transform).toBe('translate3d(160px, 80px, 0px)')
     })
 
     wrapper.unmount()
@@ -55,12 +55,12 @@ describe('ChartTooltip', () => {
       slots: { default: 'Datapoint' },
     })
     await vi.waitFor(() => {
-      expect(wrapper.find('div.fixed').attributes('style')).toContain('translate3d(70px, 8px, 0)')
+      expect(wrapper.get<HTMLDivElement>('div.fixed').element.style.transform).toBe('translate3d(70px, 8px, 0px)')
     })
 
     await wrapper.setProps({ y: 190 })
     await vi.waitFor(() => {
-      expect(wrapper.find('div.fixed').attributes('style')).toContain('translate3d(70px, 152px, 0)')
+      expect(wrapper.get<HTMLDivElement>('div.fixed').element.style.transform).toBe('translate3d(70px, 152px, 0px)')
     })
 
     wrapper.unmount()

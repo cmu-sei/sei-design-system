@@ -176,7 +176,6 @@ const Template = (args) => ({
 })
 
 export const Default = Template.bind({})
-Default.storyName = 'Default'
 Default.args = {
   data: browserShare2025,
   percentageAxis: true,
