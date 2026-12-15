@@ -1,6 +1,7 @@
 import SdsHeatmapChart from './HeatmapChart.vue';
 import SdsChartTooltipContent from '../ChartTooltip/ChartTooltipContent.vue';
 import { commitMonths, commitYears, monthlyCommitsHeatmap } from '../../docs/examples/heatmapDemoData';
+import { action } from 'storybook/actions';
 
 export default {
   title: 'Components/Data Visualization/Heatmap Chart',
@@ -43,7 +44,7 @@ const Template = (args) => ({
   },
   template: `
     <div class="overflow-x-auto">
-      <sds-heatmap-chart v-bind="args">
+      <sds-heatmap-chart v-bind="args" @cell-click="onCellClick">
         <template #tooltip="{ data }">
           <sds-chart-tooltip-content
             v-if="data"
@@ -56,6 +57,12 @@ const Template = (args) => ({
       </sds-heatmap-chart>
     </div>
   `,
+  methods: {
+    onCellClick(cell) {
+      action('cell-click')(cell);
+      alert(JSON.stringify(cell, null, 2));
+    },
+  },
 });
 
 export const Default = Template.bind({});
@@ -74,7 +81,7 @@ Default.args = {
 Default.parameters = {
   docs: {
     description: {
-      story: 'Generated monthly commit counts for 2021-2026, matching the reference guide. A few months, including January 2021, are fixed at zero to demonstrate the first palette color (gray-50 in light mode and blue-800 in dark mode); other values are regenerated when the story module loads. Month ticks use abbreviations; tooltips show the full month and year, a matching color swatch labelled commits, and the count.',
+      story: 'Generated monthly commit counts for 2021-2026, matching the reference guide. A few months, including January 2021, are fixed at zero to demonstrate the first palette color (gray-50 in light mode and blue-800 in dark mode); other values are regenerated when the story module loads. Month ticks use abbreviations; tooltips show the full month and year, a matching color swatch labelled commits, and the count. Select a cell to display its original data in a dialog and log the cell-click event in the Actions panel.',
     },
   },
 };
