@@ -57,6 +57,150 @@ describe('HeatmapChart', () => {
     }
   })
 
+  it('emits the clicked cell data even when tooltips are disabled and data changes', async () => {
+    const data = [
+      { x: 'Monday', y: 'Morning', value: 0, id: 'first' },
+      { x: 'Tuesday', y: 'Evening', value: 100, id: 'second' },
+    ]
+    const wrapper = mount(HeatmapChart, {
+      props: { data, showTooltip: false, onCellClick: vi.fn() },
+      global: { stubs: { SdsBaseChart: BaseChartStub } },
+    })
+
+    await wrapper.findAll('rect')[1].trigger('click')
+    await wrapper.find('.sds-heatmap-legend button').trigger('click')
+    expect(wrapper.emitted('cell-click')).toEqual([[data[1]]])
+
+    const replacement = { x: 'Wednesday', y: 'Afternoon', value: 42, id: 'new' }
+    await wrapper.setProps({ data: [replacement] })
+    await wrapper.get('rect').trigger('click')
+    expect(wrapper.emitted('cell-click')).toEqual([[data[1]], [replacement]])
+  })
+
+  it('calls a parent cell-click listener with the selected cell', async () => {
+    const data = { x: 'Monday', y: 'Morning', value: 0 }
+    const onCellClick = vi.fn()
+    const wrapper = mount({
+      components: { HeatmapChart },
+      setup: () => ({ data, onCellClick }),
+      template: '<HeatmapChart :data="[data]" @cell-click="onCellClick" />',
+    }, {
+      global: { stubs: { SdsBaseChart: BaseChartStub } },
+    })
+
+    await wrapper.get('rect').trigger('click')
+    expect(onCellClick).toHaveBeenCalledWith(data)
+  })
+
+  it('blurs a cell after a pointer click while still emitting its data', async () => {
+    const data = { x: 'Monday', y: 'Morning', value: 0 }
+    const wrapper = mount(HeatmapChart, {
+      attachTo: document.body,
+      props: { data: [data], onCellClick: vi.fn() },
+      global: { stubs: { SdsBaseChart: BaseChartStub } },
+    })
+    const cell = wrapper.get('rect')
+    cell.element.focus()
+    expect(document.activeElement).toBe(cell.element)
+
+    await cell.trigger('click', { detail: 1 })
+
+    expect(document.activeElement).not.toBe(cell.element)
+    expect(wrapper.emitted('cell-click')).toEqual([[data]])
+  })
+
+  it('lets the click listener move focus to another element', async () => {
+    const button = document.createElement('button')
+    document.body.appendChild(button)
+    const wrapper = mount(HeatmapChart, {
+      attachTo: document.body,
+      props: {
+        data: [{ x: 'Monday', y: 'Morning', value: 0 }],
+        onCellClick: () => button.focus(),
+      },
+      global: { stubs: { SdsBaseChart: BaseChartStub } },
+    })
+    const cell = wrapper.get('rect')
+    cell.element.focus()
+
+    await cell.trigger('click', { detail: 1 })
+
+    expect(document.activeElement).toBe(button)
+    button.remove()
+  })
+
+  it('preserves focus for a non-pointer click', async () => {
+    const wrapper = mount(HeatmapChart, {
+      attachTo: document.body,
+      props: { data: [{ x: 'Monday', y: 'Morning', value: 0 }], onCellClick: vi.fn() },
+      global: { stubs: { SdsBaseChart: BaseChartStub } },
+    })
+    const cell = wrapper.get('rect')
+    cell.element.focus()
+
+    await cell.trigger('click', { detail: 0 })
+
+    expect(document.activeElement).toBe(cell.element)
+    expect(wrapper.emitted('cell-click')).toHaveLength(1)
+  })
+
+  it('activates a cell with Enter or Space', async () => {
+    const data = { x: 'Monday', y: 'Morning', value: 0 }
+    const wrapper = mount(HeatmapChart, {
+      attachTo: document.body,
+      props: { data: [data], onCellClick: vi.fn() },
+      global: { stubs: { SdsBaseChart: BaseChartStub } },
+    })
+    const cell = wrapper.get('rect')
+    expect(cell.attributes()).toMatchObject({ role: 'button', tabindex: '0' })
+    cell.element.focus()
+
+    await cell.trigger('keydown.enter')
+    await cell.trigger('keydown.space')
+    await cell.trigger('keyup.space')
+    expect(wrapper.emitted('cell-click')).toEqual([[data], [data]])
+    expect(document.activeElement).toBe(cell.element)
+  })
+
+  it('keeps cells noninteractive without a cell-click listener', async () => {
+    const wrapper = mount(HeatmapChart, {
+      props: { data: [{ x: 'Monday', y: 'Morning', value: 0 }] },
+      global: { stubs: { SdsBaseChart: BaseChartStub } },
+    })
+    const cell = wrapper.get('rect')
+    expect(cell.attributes('role')).toBe('img')
+    expect(cell.attributes('tabindex')).toBeUndefined()
+
+    await cell.trigger('click')
+    await cell.trigger('keydown.enter')
+    await cell.trigger('keydown.space')
+    await cell.trigger('keyup.space')
+    expect(wrapper.emitted('cell-click')).toBeUndefined()
+  })
+
+  it('exposes interactive cells inside the real chart to keyboard and assistive technology', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400)
+    vi.stubGlobal('ResizeObserver', class {
+      observe() {}
+      disconnect() {}
+    })
+    const onCellClick = vi.fn()
+    const data = { x: 'Monday', y: 'Morning', value: 1 }
+    const wrapper = mount(HeatmapChart, {
+      attachTo: document.body,
+      props: { data: [data], onCellClick },
+      global: { stubs: { SdsChartAxis: true } },
+    })
+    await wrapper.vm.$nextTick()
+    const cell = wrapper.get('rect')
+    expect(wrapper.get('svg').attributes('role')).toBe('group')
+    expect(cell.attributes()).toMatchObject({ role: 'button', tabindex: '0' })
+    cell.element.focus()
+    expect(document.activeElement).toBe(cell.element)
+    await cell.trigger('keydown.enter')
+    expect(onCellClick).toHaveBeenCalledWith(data)
+  })
+
   it('keeps a four pixel gap and aligned axis ticks when the chart is resized', async () => {
     const wrapper = mount(HeatmapChart, {
       props: {

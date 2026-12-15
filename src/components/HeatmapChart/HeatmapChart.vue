@@ -6,7 +6,7 @@
     @mouseleave="onChartLeave"
   >
     <BaseChart
-      v-bind="forwardedAttrs"
+      v-bind="hasCellClickListener ? { ...forwardedAttrs, role: 'group' } : forwardedAttrs"
       v-model:hovered-index="hoveredIndex"
       :height="resolvedHeight"
       :width="props.width"
@@ -49,8 +49,13 @@
             :fill="cell.color"
             class="transition-opacity duration-150"
             :class="hoveredIndex !== null && hoveredIndex !== cell.binIndex ? 'opacity-40' : 'opacity-100'"
-            role="img"
+            :role="hasCellClickListener ? 'button' : 'img'"
+            :tabindex="hasCellClickListener ? 0 : undefined"
             :aria-label="`${cell.data.x}, ${cell.data.y}: ${cell.data.value}`"
+            @click="onCellClick($event, cell)"
+            @keydown.enter="onCellActivate(cell)"
+            @keydown.space="onCellSpaceDown"
+            @keyup.space="onCellActivate(cell)"
             @mouseenter="(e) => onCellEnter(e, cell)"
             @mousemove="(e) => onCellMove(e, cell)"
           />
@@ -60,6 +65,7 @@
         v-if="props.showTooltip" 
         #tooltip
       >
+        <!-- @slot Custom tooltip content. @binding data: cell data with color and binIndex -->
         <slot 
           name="tooltip" 
           :data="tooltip.data.value"
@@ -79,6 +85,7 @@
           :orientation="props.legendOrientation"
           :position="props.legendPosition"
         >
+          <!-- @slot Custom legend content. @binding items, hoveredIndex, updateHoveredIndex -->
           <slot
             v-if="$slots.legend"
             name="legend"
@@ -126,24 +133,37 @@ import { DEFAULT_CHART_MARGIN } from '@/helpers/charts/constants'
 import { hasMultipleColors } from '@/helpers/charts/hasMultipleColors'
 
 interface HeatmapChartProps {
+  /** Cell values keyed by x and y categories; negative values are not supported. @default [] */
   data?: HeatmapCell[]
+  /** Container width as a CSS value or a number of pixels. @default '100%' */
   width?: string | number
+  /** Plot margins in pixels. The left margin also controls the y-axis tick label wrapping width.
+   * @default { top: 0, right: 20, bottom: 0, left: 72 }
+   */
   margin?: ChartMargin
+  /** Accessible chart title rendered inside the SVG. */
   title?: string
   /** Optional horizontal label displayed above the cells. */
   xAxisLabel?: string
   /** Optional vertical label displayed beside the y-axis. */
   yAxisLabel?: string
+  /** Shows the cell tooltip on pointer hover. @default true */
   showTooltip?: boolean
+  /** Shows the color scale legend. @default true */
   showLegend?: boolean
   /** Legend items layout direction. @default 'horizontal' */
   legendOrientation?: ChartLegendOrientation
   /** Position of the legend relative to the chart. @default 'top-center' */
   legendPosition?: Extract<ChartLegendPosition, 'top-center' | 'bottom-right'>
+  /** Light and dark color palettes; the first color is reserved for zero. */
   colors?: HeatmapColors
+  /** X-axis categories to label; does not filter cells or change their order. */
   xTickValues?: string[]
+  /** Formats x-axis tick labels without changing cell data. */
   xTickFormatter?: (value: AxisDomain) => string
+  /** Y-axis categories to label; does not filter cells or change their order. */
   yTickValues?: string[]
+  /** Formats y-axis tick labels without changing cell data. */
   yTickFormatter?: (value: AxisDomain) => string
 }
 
@@ -170,6 +190,13 @@ const props = withDefaults(defineProps<HeatmapChartProps>(), {
   yTickFormatter: undefined
 })
 
+const emit = defineEmits<{
+  /** Emits the original cell data on click, Enter, or Space when a listener is present at mount. */
+  (event: 'cell-click', cell: HeatmapCell): void
+}>()
+
+/** Declared event listeners are captured at setup; attaching one later does not enable cells. */
+const initialListeners = getCurrentInstance()?.vnode.props
 const attrs = useAttrs()
 const containerClass = computed(() => attrs.class)
 const containerStyle = computed(() => attrs.style)
@@ -231,13 +258,47 @@ const { cells, xAxis, yAxis, legendItems } = useHeatmapChart(
 const xAxisWithoutTicks = computed(() => xAxis.value.tickSizeInner(0))
 const yAxisWithoutTicks = computed(() => yAxis.value.tickSizeInner(0))
 const hasDistinctColors = computed(() => hasMultipleColors(cells.value))
+const hasCellClickListener = computed(() =>
+  Boolean(initialListeners?.onCellClick || initialListeners?.['onCell-click']),
+)
 
+/**
+ * Synchronizes the plot dimensions before returning the derived cell layout.
+ * @param innerWidth - Available plot width in pixels.
+ * @param innerHeight - Available plot height in pixels.
+ * @returns Positioned cells for the current plot dimensions.
+ */
 function computeCells(innerWidth: number, innerHeight: number): HeatmapRect[] {
   innerWidthRef.value = innerWidth
   innerHeightRef.value = innerHeight
   return cells.value
 }
 
+function onCellActivate(cell: HeatmapRect) {
+  if (hasCellClickListener.value) emit('cell-click', cell.data)
+}
+
+/**
+ * Releases pointer focus before emitting so listeners can safely move focus elsewhere.
+ * @param event - Cell click event.
+ * @param cell - Activated cell and its original data.
+ */
+function onCellClick(event: MouseEvent, cell: HeatmapRect) {
+  if (hasCellClickListener.value && event.detail > 0 && event.currentTarget instanceof SVGElement) {
+    event.currentTarget.blur()
+  }
+  onCellActivate(cell)
+}
+
+function onCellSpaceDown(event: KeyboardEvent) {
+  if (hasCellClickListener.value) event.preventDefault()
+}
+
+/**
+ * Anchors the tooltip at the cell center, falling back to pointer coordinates.
+ * @param e - Pointer event on a cell.
+ * @returns Viewport coordinates for the tooltip anchor.
+ */
 function getTooltipAnchor(e: MouseEvent): { x: number; y: number } {
   const target = e.currentTarget
   if (!(target instanceof Element)) return { x: e.clientX, y: e.clientY }
