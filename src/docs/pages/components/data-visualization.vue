@@ -753,21 +753,22 @@
           detects the data shape automatically. Use <code>mode="stacked"</code> to stack bars instead of
           grouping them.
           Use the optional <code>x-axis-label</code> and <code>y-axis-label</code> props to name each
-          dimension independently. For example, the horizontal chart below has only an x-axis title;
-          leaving both props out removes the titles.
+          dimension independently; leaving both props out removes the titles.
+          For percentage-point data, set <code>percentage-axis</code> to use a 0–100 value axis.
+          The axis expands if a value or stacked total exceeds 100; use a tick formatter such as
+          <code>formatPercent</code> to add percentage signs.
         </p>
 
-        <!-- ─── Vertical - Single Series ─────────────────────────────────────── -->
-        <h3>Vertical - Single Series</h3>
+        <h3>Column Chart</h3>
         <p>
-          A single-series bar chart using <code>:data</code>. Each bar is colored by position from the
-          default palette.
+          A single-series bar chart using <code>:data</code>, with a uniform default bar color.
         </p>
         <div class="not-prose mt-6 max-w-3xl">
           <SdsBarChart
             :data="browserShare2025"
             :y-tick-formatter="formatPercent"
             :tooltip-value-format="formatPercent"
+            percentage-axis
             animate
             show-tooltip
             title="Browser Market Share - Desktop, 2025 (Vertical)"
@@ -776,84 +777,18 @@
           />
         </div>
 
-        <!-- ─── Horizontal - Single Series ───────────────────────────────────── -->
         <h3 class="mt-10">
-          Horizontal - Single Series
+          Stacked Column Chart
         </h3>
         <p>
-          Set <code>orientation="horizontal"</code> to flip the chart. Category labels appear on the
-          y-axis; values extend left-to-right.
-        </p>
-        <div class="not-prose mt-6 max-w-3xl">
-          <SdsBarChart
-            :data="sortByProperty(browserShare2025, 'value', 'desc')"
-            :x-tick-formatter="formatPercent"
-            :tooltip-value-format="formatPercent"
-            orientation="horizontal"
-            show-tooltip
-            title="Browser Market Share - Desktop, 2025 (Horizontal)"
-            x-axis-label="Percentage"
-          />
-        </div>
-
-        <!-- ─── Horizontal - Long Y-Axis Labels ─────────────────────────────── -->
-        <h3 class="mt-10">
-          Horizontal - Long Y-Axis Labels
-        </h3>
-        <p>
-          When category labels are long, a horizontal chart paired with
-          <code>orientation="horizontal"</code> wraps them automatically rather than truncating. Labels
-          are given descriptive engine or vendor names to stress-test the y-axis.
-        </p>
-        <div class="not-prose mt-6">
-          <SdsBarChart
-            :data="sortByProperty(browserShare2025LongLabels, 'value', 'desc')"
-            :x-tick-formatter="formatPercent"
-            :tooltip-value-format="formatPercent"
-            orientation="horizontal"
-            show-tooltip
-            title="Browser Market Share - Desktop, 2025 (Long Labels)"
-            x-axis-label="Percentage"
-            y-axis-label="Browser"
-          />
-        </div>
-
-        <!-- ─── Vertical - Grouped ────────────────────────────────────────────── -->
-        <h3 class="mt-10">
-          Vertical - Grouped
-        </h3>
-        <p>
-          Use <code>mode="grouped"</code> for multi-series data. Here, each browser is an x-axis
-          category, and the grouped bars represent years (2020-2025). This view makes it easy to see how
-          each browser's market share evolved over time.
-        </p>
-        <div class="not-prose mt-6">
-          <SdsBarChart
-            :data="browserShareByYearSeries"
-            :y-tick-formatter="formatPercent"
-            :tooltip-value-format="formatPercent"
-            mode="grouped"
-            show-tooltip
-            show-legend
-            title="Browser Market Share by Year - Vertical Grouped (Years as Series)"
-            x-axis-label="Browser"
-            y-axis-label="Percentage"
-          />
-        </div>
-
-        <!-- ─── Vertical - Stacked ────────────────────────────────────────────── -->
-        <h3 class="mt-10">
-          Vertical - Stacked
-        </h3>
-        <p>
-          Set <code>mode="stacked"</code> to stack year segments on top of one another, making totals
-          easy to compare while preserving per-year contributions.
+          Set <code>mode="stacked"</code> to show each browser's share as part of the total for each year.
         </p>
         <div class="not-prose mt-6">
           <SdsBarChart
             :data="browserShareBySeries"
             :y-tick-formatter="formatPercent"
             :tooltip-value-format="formatPercent"
+            percentage-axis
             mode="stacked"
             show-tooltip
             show-legend
@@ -863,112 +798,23 @@
           />
         </div>
 
-        <!-- ─── Horizontal - Grouped ─────────────────────────────────────────── -->
         <h3 class="mt-10">
-          Horizontal - Grouped
+          Grouped Column Chart
         </h3>
         <p>
-          Combine <code>orientation="horizontal"</code> with the default <code>mode="grouped"</code>.
-          Category labels on the left scale naturally with longer browser names.
+          Use <code>mode="grouped"</code> to compare each browser's market share across years.
         </p>
         <div class="not-prose mt-6">
           <SdsBarChart
-            :height="720"
-            :data="browserShareBySeries"
-            :x-tick-formatter="formatPercent"
-            :tooltip-value-format="formatPercent"
-            mode="grouped"
-            orientation="horizontal"
-            show-tooltip
-            show-legend
-            title="Browser Market Share by Year - Horizontal Grouped"
-            x-axis-label="Percentage"
-            y-axis-label="Browser"
-          />
-        </div>
-
-        <!-- ─── Horizontal - Stacked ─────────────────────────────────────────── -->
-        <h3 class="mt-10">
-          Horizontal - Stacked
-        </h3>
-        <p>
-          Combine <code>orientation="horizontal"</code> with <code>mode="stacked"</code> for a
-          part-to-whole view across browsers.
-        </p>
-        <div class="not-prose mt-6">
-          <SdsBarChart
-            :data="browserShareBySeries"
-            :x-tick-formatter="formatPercent"
-            :tooltip-value-format="formatPercent"
-            orientation="horizontal"
-            mode="stacked"
-            show-tooltip
-            show-legend
-            title="Browser Market Share by Year - Horizontal Stacked"
-            x-axis-label="Percentage"
-            y-axis-label="Browser"
-          />
-        </div>
-
-        <!-- ─── Responsive aspect ratio ──────────────────────────────────────── -->
-        <h3 class="mt-10">
-          Responsive aspect ratio
-        </h3>
-        <p>
-          Omit <code>height</code> and pass <code>aspect-ratio</code> instead. The chart derives its
-          height from <code>containerWidth / aspectRatio</code> and updates on resize.
-        </p>
-        <div class="not-prose mt-6">
-          <SdsBarChart
-            :data="browserShare2025"
+            :data="browserShareByYearSeries"
             :y-tick-formatter="formatPercent"
             :tooltip-value-format="formatPercent"
-            :aspect-ratio="16 / 9"
-            show-tooltip
-            title="Browser Market Share 2025 - 16:9 Aspect Ratio"
-            x-axis-label="Browser"
-            y-axis-label="Percentage"
-          />
-        </div>
-
-        <!-- ─── Single series - custom color ────────────────────────────────── -->
-        <h3 class="mt-10">
-          Single series - custom color
-        </h3>
-        <p>
-          Set <code>color</code> on each item in the <code>:data</code> array to override the default
-          uniform bar color for single-series charts.
-        </p>
-        <div class="not-prose mt-6 max-w-3xl">
-          <SdsBarChart
-            :data="browserShare2025CustomColor"
-            :y-tick-formatter="formatPercent"
-            :tooltip-value-format="formatPercent"
-            show-tooltip
-            title="Browser Market Share 2025 - Custom Color"
-            x-axis-label="Browser"
-            y-axis-label="Percentage"
-          />
-        </div>
-
-        <!-- ─── Multi series - per-series color override ─────────────────────── -->
-        <h3 class="mt-10">
-          Multi series - per-series color override
-        </h3>
-        <p>
-          Each series in the <code>:data</code> array can include a <code>color</code> property to
-          override the default palette. Colors are defined at the data level, not as a separate prop.
-        </p>
-        <div class="not-prose mt-6">
-          <SdsBarChart
-            :data="browserShareBySeriesBrandColors"
-            :y-tick-formatter="formatPercent"
-            :tooltip-value-format="formatPercent"
+            percentage-axis
             mode="grouped"
             show-tooltip
             show-legend
-            title="Browser Market Share by Year - Per-Series Brand Colors"
-            x-axis-label="Year"
+            title="Browser Market Share by Year - Vertical Grouped (Years as Series)"
+            x-axis-label="Browser"
             y-axis-label="Percentage"
           />
         </div>
@@ -1051,43 +897,10 @@
             y-axis-label="Satisfaction"
           />
         </div>
-
-        <h3 class="mt-10">
-          Time scale example
-        </h3>
-        <p>
-          When the x-axis represents real dates, use <code>x-scale-type="time"</code> so D3 can render time ticks with actual temporal spacing.
-        </p>
-        <div class="not-prose mt-6">
-          <SdsLineChart
-            :data="[
-              {
-                label: 'Capacity',
-                data: lineMonths.map((date, index) => ({ x: date, y: [42, 48, 45, 53, 49, 57, 61, 58, 64, 66, 69, 72][index] })),
-              },
-              {
-                label: 'Demand',
-                data: lineMonths.map((date, index) => ({ x: date, y: [50, 46, 52, 55, 60, 58, 63, 67, 65, 70, 74, 71][index] })),
-              },
-            ]"
-            :y-tick-formatter="linePercentFormat"
-            :tooltip-value-format="linePercentFormat"
-            x-scale-type="utc"
-            :x-tick-values="lineMonths"
-            :x-tick-formatter="formatMonthTickLabel"
-            :aspect-ratio="16 / 9"
-            show-tooltip
-            show-points
-            show-legend
-            title="Monthly Trend with a Time Scale"
-            x-axis-label="Month"
-            y-axis-label="Percentage"
-          />
-        </div>
       </div>
     </div>
     <div class="grid gap-4">
-      <div class="prose prose-blue dark:prose-invert prose-headings:max-w-prose prose-p:max-w-4xl max-w-none p-4 md:p-8">
+      <div class="prose min-w-0 prose-blue dark:prose-invert prose-headings:max-w-prose prose-p:max-w-4xl max-w-none p-4 md:p-8">
         <h2>
           Heatmap Chart
         </h2>
@@ -1112,181 +925,39 @@
           either label when it is not needed.
         </p>
 
-        <h3>GitHub-style Contributions Graph: Default Palette</h3>
+        <h3>Monthly Commits by Year</h3>
         <p>
-          This synthetic dataset spans one year of contribution-style activity. Weekends are set to
-          <code>0</code>, weekdays carry most of the volume, and month labels are anchored to the first day of
-          each month.
+          Generated sample commit counts for every month from 2021 through 2026. Month ticks use
+          abbreviations; a few months, including January 2021, are fixed at zero to demonstrate that
+          zero uses the first palette color (gray-50 in light mode and blue-800 in dark mode). Hover
+          over a cell to see the full month and year, its color, and the commit count. Select a cell
+          to display its data: the <code>cell-click</code> event passes the original
+          <code>{ x, y, value }</code> object to the listener. Other sample values are generated each
+          time the page loads.
         </p>
 
         <div class="not-prose mt-6 overflow-x-auto">
           <SdsHeatmapChart
-            :data="baselineHeatmap"
-            :x-tick-values="monthTickValues"
-            :x-tick-formatter="xTickFormatter"
-            :y-tick-values="weekdayShort"
-            :y-tick-formatter="yTickFormatter"
-            square-cells
+            :data="monthlyCommitsHeatmap"
+            :x-tick-values="commitMonths"
+            :x-tick-formatter="commitMonthTickFormatter"
+            :y-tick-values="commitYears"
             show-tooltip
             show-legend
-            title="Daily Contributions by Month and Weekday"
+            legend-position="bottom-right"
+            title="Monthly Commits by Year, 2021-2026"
             x-axis-label="Month"
-            y-axis-label="Weekday"
-            class="min-w-5xl"
+            y-axis-label="Year"
+            @cell-click="onHeatmapCellClick"
           >
             <template #tooltip="{ data }">
-              <span
+              <SdsChartTooltipContent
                 v-if="data"
-                class="font-semibold text-xs text-gray-600 dark:text-gray-400 whitespace-nowrap"
-              >
-                {{ formatContributionTooltip(data) }}
-              </span>
-            </template>
-          </SdsHeatmapChart>
-        </div>
-
-        <h3 class="mt-10">
-          Contributions: Custom Color Bins
-        </h3>
-        <p>
-          Use the <code>colors</code> prop to override bins with separate light and dark variants. This is
-          handy when your product brand colors differ from default chart tokens. Axis titles are
-          independently optional; this example labels both the month and weekday dimensions.
-        </p>
-
-        <div class="not-prose mt-6 overflow-x-auto">
-          <SdsHeatmapChart
-            :data="baselineHeatmap"
-            :colors="customBins"
-            :x-tick-values="monthTickValues"
-            :x-tick-formatter="xTickFormatter"
-            :y-tick-values="weekdayShort"
-            :y-tick-formatter="yTickFormatter"
-            square-cells
-            show-tooltip
-            show-legend
-            title="Daily Contributions with Custom Bins"
-            x-axis-label="Month"
-            y-axis-label="Weekday"
-            class="min-w-5xl"
-          >
-            <template #tooltip="{ data }">
-              <span
-                v-if="data"
-                class="font-semibold text-xs text-gray-600 dark:text-gray-400 whitespace-nowrap"
-              >
-                {{ formatContributionTooltip(data) }}
-              </span>
-            </template>
-          </SdsHeatmapChart>
-        </div>
-
-        <h3 class="mt-10">
-          Contributions: Custom Legend Slot
-        </h3>
-        <p>
-          Use the <code>#legend</code> slot to fully control layout while keeping built-in bidirectional
-          hover behavior.
-        </p>
-
-        <div class="not-prose mt-6 overflow-x-auto">
-          <SdsHeatmapChart
-            :data="baselineHeatmap"
-            :colors="customBins"
-            :x-tick-values="monthTickValues"
-            :x-tick-formatter="xTickFormatter"
-            :y-tick-values="weekdayShort"
-            :y-tick-formatter="yTickFormatter"
-            square-cells
-            show-tooltip
-            show-legend
-            title="Daily Contributions with Custom Legend Slot"
-            x-axis-label="Month"
-            y-axis-label="Weekday"
-            class="min-w-5xl"
-          >
-            <template #tooltip="{ data }">
-              <span
-                v-if="data"
-                class="font-semibold text-xs text-gray-600 dark:text-gray-400 whitespace-nowrap"
-              >
-                {{ formatContributionTooltip(data) }}
-              </span>
-            </template>
-            <template #legend="{ items: legendItems, hoveredIndex, updateHoveredIndex }">
-              <div class="flex flex-col items-center w-full select-none">
-                <div class="flex flex-row items-end justify-center gap-1">
-                  <template
-                    v-for="(item, i) in legendItems"
-                    :key="`custom-legend-bin-${i}`"
-                  >
-                    <button
-                      type="button"
-                      class="h-4 w-10 p-0 transition-opacity border border-gray-300 dark:border-gray-600"
-                      :class="hoveredIndex !== null && hoveredIndex !== i ? 'opacity-40' : 'opacity-100'"
-                      :style="{ backgroundColor: item.color }"
-                      :aria-label="`Range ${item.label}`"
-                      @mouseenter="updateHoveredIndex(i)"
-                      @mouseleave="updateHoveredIndex(null)"
-                    />
-                  </template>
-                </div>
-                <div class="flex flex-row items-start justify-center gap-1 mt-1">
-                  <template
-                    v-for="(item, i) in legendItems"
-                    :key="`custom-legend-label-${i}`"
-                  >
-                    <span class="w-10 font-normal text-center text-[10px] text-gray-600 dark:text-gray-400">
-                      >= {{ getRangeStart(item) }}
-                    </span>
-                  </template>
-                </div>
-              </div>
-            </template>
-          </SdsHeatmapChart>
-        </div>
-
-        <h3 class="mt-10">
-          NYC Ride-Share Pickups by Hour and Day
-        </h3>
-        <p>
-          This example uses real NYC TLC trip records from the
-          <SdsLink
-            :external="true"
-            kind="primary"
-            type="inline"
-            variant="blue"
-            href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page"
-          >
-            NYC TLC open trip dataset
-          </SdsLink>. Values are aggregated from the NYC Open Data table
-          <code>u253-aew4</code> (2023 High Volume FHV Trip Data) for <code>2023-02</code>, grouped by
-          pickup hour and weekday.
-        </p>
-
-        <div class="not-prose mt-6 overflow-x-auto">
-          <SdsHeatmapChart
-            :data="taxiPickupsHeatmap"
-            :colors="taxiPickupsBins"
-            :x-tick-values="hourTickValues"
-            :x-tick-formatter="hourTickFormatter"
-            :y-tick-values="taxiWeekdayShort"
-            :y-tick-formatter="taxiYTickFormatter"
-            :square-cells="false"
-            show-tooltip
-            show-legend
-            title="NYC Ride-Share Pickups by Hour and Day"
-            x-axis-label="Hour"
-            y-axis-label="Day"
-            class="min-w-5xl"
-          >
-            <template #tooltip="{ data }">
-              <span
-                v-if="data"
-                class="font-semibold text-xs text-gray-600 dark:text-gray-400 whitespace-nowrap"
-              >
-                {{ formatTaxiPickupTooltip(data) }}
-              </span>
+                :title="`${data.x}, ${data.y}`"
+                label="commits"
+                :datapoint="data.value"
+                :color="data.color"
+              />
             </template>
           </SdsHeatmapChart>
         </div>
@@ -1944,17 +1615,18 @@
 <script setup lang="ts">
 import type { AxisDomain } from '@/lib/d3'
 import type { BarItem, BarSeries } from '@/composables/useBarChart'
-import type { HeatmapCell, HeatmapColors } from '@/composables/useHeatmapChart'
+import type { HeatmapCell } from '@/composables/useHeatmapChart'
 import type { LineSeries } from '@/composables/useLineChart'
 import type { PieSlice } from '@/composables/usePieChart'
 import type { TableField, TableItem } from '../../../components/Table/Table.vue';
 import SdsBarChart from '@/components/BarChart/BarChart.vue'
+import SdsChartTooltipContent from '@/components/ChartTooltip/ChartTooltipContent.vue'
 import SdsHeatmapChart from '@/components/HeatmapChart/HeatmapChart.vue'
 import SdsLink from '@/components/Link/Link.vue';
 import SdsLineChart from '@/components/LineChart/LineChart.vue'
 import SdsPieChart from '@/components/PieChart/PieChart.vue';
-import { formatPercent, sortByProperty } from '@/helpers/charts'
-import { heatmapColors, heatmapColorsDark } from '@/helpers/charts/colors'
+import { formatPercent } from '@/helpers/charts'
+import { commitMonths, commitYears, monthlyCommitsHeatmap } from '@/docs/examples/heatmapDemoData'
 
 const datapointModelValue = ref(1451)
 
@@ -1979,24 +1651,6 @@ const browserShare2025: BarItem[] = [
   { label: 'Edge', value: 5.0 },
   { label: 'Firefox', value: 2.7 },
   { label: 'Others', value: 8.3 },
-]
-
-// ── Single-series with long descriptive labels (for y-axis wrapping demo) ─────
-const browserShare2025LongLabels: BarItem[] = [
-  { label: 'Google Chrome - Blink Rendering Engine', value: 65.8 },
-  { label: 'Apple Safari - WebKit Rendering Engine', value: 18.2 },
-  { label: 'Microsoft Edge - Chromium-based Browser', value: 5.0 },
-  { label: 'Mozilla Firefox - Gecko Rendering Engine', value: 2.7 },
-  { label: 'Opera, Samsung Internet & Other Browsers', value: 8.3 },
-]
-
-// ── Single-series with custom uniform color ──────────────────────────────────
-const browserShare2025CustomColor: BarItem[] = [
-  { label: 'Chrome', value: 65.8, color: { light: '#e15759', dark: '#f0a0a1' } },
-  { label: 'Safari', value: 18.2, color: { light: '#e15759', dark: '#f0a0a1' } },
-  { label: 'Edge', value: 5.0, color: { light: '#e15759', dark: '#f0a0a1' } },
-  { label: 'Firefox', value: 2.7, color: { light: '#e15759', dark: '#f0a0a1' } },
-  { label: 'Others', value: 8.3, color: { light: '#e15759', dark: '#f0a0a1' } },
 ]
 
 // ── Multi-series: per-browser share across 2020 – 2025 ────────────────────────
@@ -2088,70 +1742,6 @@ const browserShareByYearSeries = (() => {
   })) as BarSeries[]
 })()
 
-// ── Multi-series with per-series brand colors ─────────────────────────────────
-const browserShareBySeriesBrandColors: BarSeries[] = [
-  {
-    label: 'Chrome',
-    color: { light: '#4e79a7', dark: '#7fb3d3' },
-    data: [
-      { label: '2020', value: 68.3 },
-      { label: '2021', value: 66.9 },
-      { label: '2022', value: 65.1 },
-      { label: '2023', value: 63.5 },
-      { label: '2024', value: 65.2 },
-      { label: '2025', value: 65.8 },
-    ],
-  },
-  {
-    label: 'Safari',
-    color: { light: '#f28e2b', dark: '#f7b97e' },
-    data: [
-      { label: '2020', value: 16.9 },
-      { label: '2021', value: 18.2 },
-      { label: '2022', value: 18.8 },
-      { label: '2023', value: 19.9 },
-      { label: '2024', value: 18.5 },
-      { label: '2025', value: 18.2 },
-    ],
-  },
-  {
-    label: 'Edge',
-    color: { light: '#e15759', dark: '#f0a0a1' },
-    data: [
-      { label: '2020', value: 3.1 },
-      { label: '2021', value: 3.4 },
-      { label: '2022', value: 3.9 },
-      { label: '2023', value: 4.6 },
-      { label: '2024', value: 5.1 },
-      { label: '2025', value: 5.0 },
-    ],
-  },
-  {
-    label: 'Firefox',
-    color: { light: '#76b7b2', dark: '#aad5d2' },
-    data: [
-      { label: '2020', value: 4.1 },
-      { label: '2021', value: 3.7 },
-      { label: '2022', value: 3.2 },
-      { label: '2023', value: 2.9 },
-      { label: '2024', value: 2.8 },
-      { label: '2025', value: 2.7 },
-    ],
-  },
-  {
-    label: 'Others',
-    color: { light: '#59a14f', dark: '#96c990' },
-    data: [
-      { label: '2020', value: 7.6 },
-      { label: '2021', value: 7.8 },
-      { label: '2022', value: 9.0 },
-      { label: '2023', value: 9.1 },
-      { label: '2024', value: 8.4 },
-      { label: '2025', value: 8.3 },
-    ],
-  },
-]
-
 /**
  * Line Chart(s)
  */
@@ -2160,29 +1750,6 @@ const lineQuarters = [
   'Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024',
   'Q1 2025', 'Q2 2025', 'Q3 2025', 'Q4 2025',
 ]
-const lineMonths = [
-  new Date(Date.UTC(2025, 0, 1)),
-  new Date(Date.UTC(2025, 1, 1)),
-  new Date(Date.UTC(2025, 2, 1)),
-  new Date(Date.UTC(2025, 3, 1)),
-  new Date(Date.UTC(2025, 4, 1)),
-  new Date(Date.UTC(2025, 5, 1)),
-  new Date(Date.UTC(2025, 6, 1)),
-  new Date(Date.UTC(2025, 7, 1)),
-  new Date(Date.UTC(2025, 8, 1)),
-  new Date(Date.UTC(2025, 9, 1)),
-  new Date(Date.UTC(2025, 10, 1)),
-  new Date(Date.UTC(2025, 11, 1)),
-]
-
-const formatMonthTickLabel = (value: AxisDomain) =>
-  new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(
-    value instanceof Date
-      ? value
-      : typeof value === 'string' || typeof value === 'number'
-        ? new Date(value)
-        : new Date(value.valueOf()),
-  )
 const linePercentFormat = (value: number) => formatPercent(value)
 
 const browserLineTrendSeries: LineSeries[] = [
@@ -2290,218 +1857,10 @@ const browserLineTrendManySeries: LineSeries[] = [
  * Heatmap Chart(s)
  */
 
-interface ContributionCell extends HeatmapCell {
-	dateLabel: string
-	weekdayFull: string
-}
+const commitMonthTickFormatter = (value: AxisDomain): string => String(value).slice(0, 3)
 
-interface ContributionDataset {
-	cells: ContributionCell[]
-	monthTickValues: string[]
-	monthLabelByWeek: Record<string, string>
-}
-
-interface TaxiPickupCell extends HeatmapCell {
-	hourLabel: string
-	weekdayFull: string
-}
-
-interface LegendBinItem {
-	label: string
-	range?: [number, number]
-}
-
-const demoYear = 2025
-const weekdayShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const weekdayFull = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const taxiWeekdayShort = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-const taxiWeekdayFull = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-const taxiHourKeys = Array.from({ length: 24 }, (_, hour) => `H${String(hour).padStart(2, '0')}`)
-
-function startOfWeekSunday(date: Date): Date {
-  const d = new Date(date)
-  d.setDate(d.getDate() - d.getDay())
-  d.setHours(0, 0, 0, 0)
-  return d
-}
-
-function endOfWeekSaturday(date: Date): Date {
-  const d = new Date(date)
-  d.setDate(d.getDate() + (6 - d.getDay()))
-  d.setHours(0, 0, 0, 0)
-  return d
-}
-
-function formatTooltipDate(date: Date): string {
-  return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
-}
-
-function getWeekKey(index: number): string {
-  return `W${String(index + 1).padStart(2, '0')}`
-}
-
-function getContributionValue(date: Date, yearStart: Date): number {
-  const weekday = date.getDay()
-  if (weekday === 0 || weekday === 6) return 0
-
-  const dayOfYear = Math.floor((date.getTime() - yearStart.getTime()) / (24 * 60 * 60 * 1000)) + 1
-  const monthIndex = date.getMonth()
-  const seasonality = Math.sin((monthIndex / 12) * Math.PI * 2 - 0.8) + 1.2
-  const weekdayWeight = [0, 0.95, 1.08, 1.22, 1.14, 1, 0][weekday] ?? 1
-  const trend = dayOfYear / 365
-  const burst = dayOfYear % 19 === 0 ? -12 : 0
-
-  return Math.max(0, Math.round(5 + seasonality * 11 + weekdayWeight * 12 + trend * 6 + burst))
-}
-
-function buildContributionDataset(year: number): ContributionDataset {
-  const yearStart = new Date(year, 0, 1)
-  const yearEnd = new Date(year, 11, 31)
-  const gridStart = startOfWeekSunday(yearStart)
-  const gridEnd = endOfWeekSaturday(yearEnd)
-
-  const cells: ContributionCell[] = []
-  const monthTickValues: string[] = []
-  const monthLabelByWeek: Record<string, string> = {}
-
-  let weekIndex = 0
-  for (let weekStart = new Date(gridStart); weekStart <= gridEnd; weekStart.setDate(weekStart.getDate() + 7)) {
-    const weekKey = getWeekKey(weekIndex)
-    for (let dayIndex = 0; dayIndex < 7; dayIndex += 1) {
-      const date = new Date(weekStart)
-      date.setDate(weekStart.getDate() + dayIndex)
-
-      const inYear = date.getFullYear() === year
-      if (inYear && date.getDate() === 1) {
-        monthTickValues.push(weekKey)
-        monthLabelByWeek[weekKey] = monthLabels[date.getMonth()] ?? ''
-      }
-
-      cells.push({
-        x: weekKey,
-        y: weekdayShort[dayIndex] ?? 'Sun',
-        value: inYear ? getContributionValue(date, yearStart) : 0,
-        dateLabel: formatTooltipDate(date),
-        weekdayFull: weekdayFull[dayIndex] ?? 'Sunday'
-      })
-    }
-    weekIndex += 1
-  }
-
-  return { cells, monthTickValues, monthLabelByWeek }
-}
-
-function formatHourLabel(hour: number): string {
-  const suffix = hour >= 12 ? 'PM' : 'AM'
-  const normalizedHour = hour % 12 === 0 ? 12 : hour % 12
-  return `${normalizedHour}:00 ${suffix}`
-}
-
-const taxiPickupsByDayHour: Record<string, number[]> = {
-  Mon: [
-    70543, 40644, 27867, 22892, 29513, 42540, 71105, 106138, 129753, 111151, 96493, 91438,
-    93572, 97182, 106882, 110252, 113306, 125956, 134117, 123662, 113840, 107291, 96915,
-    77738
-  ],
-  Tue: [
-    51085, 27922, 19257, 16924, 24463, 40877, 75202, 120084, 150780, 128400, 104595, 96331,
-    96530, 100883, 111484, 116738, 123546, 142042, 153740, 144662, 135578, 128582, 119990,
-    95559
-  ],
-  Wed: [
-    60553, 34396, 22475, 18922, 25887, 41196, 73467, 118935, 149330, 127547, 103596, 95445,
-    96557, 97428, 112647, 122064, 126028, 142178, 152460, 143836, 134547, 130878, 120068,
-    96137
-  ],
-  Thu: [
-    61596, 35868, 24016, 20662, 28281, 42957, 76638, 123253, 150338, 126613, 105522, 99363,
-    100603, 105119, 118755, 129294, 134656, 150818, 163258, 156809, 144673, 140861, 135843,
-    114820
-  ],
-  Fri: [
-    80609, 51787, 35413, 28169, 33432, 45512, 76487, 122314, 148040, 131344, 113509, 109038,
-    115446, 126602, 134762, 140197, 150725, 175077, 196472, 205223, 188444, 177906, 185364,
-    183246
-  ],
-  Sat: [
-    157361, 121231, 92575, 69131, 52644, 41522, 52871, 66786, 86336, 106639, 119921, 129927,
-    136351, 140859, 140692, 142199, 149527, 167530, 192005, 201746, 186515, 178861, 190049,
-    192768
-  ],
-  Sun: [
-    171340, 138066, 106739, 80775, 60858, 42710, 48657, 56534, 66360, 84715, 105393, 116021,
-    120204, 123957, 125732, 125045, 128832, 137898, 148851, 130575, 117127, 119998, 123186,
-    106997
-  ]
-}
-
-function buildTaxiPickupDatasetFromRealData(): TaxiPickupCell[] {
-  const cells: TaxiPickupCell[] = []
-
-  for (let dayIndex = 0; dayIndex < taxiWeekdayShort.length; dayIndex += 1) {
-    const dayKey = taxiWeekdayShort[dayIndex] ?? 'Mon'
-    const dayValues = taxiPickupsByDayHour[dayKey] ?? []
-    for (let hour = 0; hour < 24; hour += 1) {
-      cells.push({
-        x: taxiHourKeys[hour] ?? 'H00',
-        y: dayKey,
-        value: dayValues[hour] ?? 0,
-        hourLabel: formatHourLabel(hour),
-        weekdayFull: taxiWeekdayFull[dayIndex] ?? 'Monday'
-      })
-    }
-  }
-
-  return cells
-}
-
-const contributionDataset = buildContributionDataset(demoYear)
-const baselineHeatmap: ContributionCell[] = contributionDataset.cells
-const monthTickValues = contributionDataset.monthTickValues
-const monthLabelByWeek = contributionDataset.monthLabelByWeek
-
-const xTickFormatter = (value: AxisDomain): string => monthLabelByWeek[String(value)] ?? ''
-const yTickFormatter = (value: AxisDomain): string => String(value)
-const hourTickValues = taxiHourKeys.filter((_, index) => index % 2 === 0)
-const hourTickFormatter = (value: AxisDomain): string => `${String(value).slice(1)}:00`
-const taxiYTickFormatter = (value: AxisDomain): string => String(value)
-
-const customBins: HeatmapColors = {
-  light: ['#fff7ec', '#fee8c8', '#fdbb84', '#fc8d59', '#d7301f'],
-  dark: ['#4a2a17', '#72401f', '#a45a22', '#d7782e', '#f39b54']
-}
-
-const taxiPickupsHeatmap = buildTaxiPickupDatasetFromRealData()
-const taxiPickupsBins: HeatmapColors = {
-  light: heatmapColors.slice(0, 5),
-  dark: heatmapColorsDark.slice(0, 5),
-}
-
-function formatRangeValue(value: number): string {
-  if (Number.isInteger(value)) return String(value)
-  const abs = Math.abs(value)
-  const fractionDigits = abs >= 10 ? 1 : 2
-  return value
-    .toFixed(fractionDigits)
-    .replace(/\.0+$/, '')
-    .replace(/(\.\d*[1-9])0+$/, '$1')
-}
-
-function getRangeStart(item: LegendBinItem): string {
-  return item.range ? formatRangeValue(item.range[0]) : item.label.split(' - ')[0] ?? item.label
-}
-
-function formatContributionTooltip(data: HeatmapCell | null | undefined): string {
-  if (!data) return ''
-  const contributionData = data as ContributionCell
-  return `${contributionData.value} contributions on ${contributionData.weekdayFull}, ${contributionData.dateLabel}`
-}
-
-function formatTaxiPickupTooltip(data: HeatmapCell | null | undefined): string {
-  if (!data) return ''
-  const taxiData = data as TaxiPickupCell
-  return `${taxiData.value.toLocaleString()} pickups on ${taxiData.weekdayFull} at ${taxiData.hourLabel} (Feb 2023)`
+function onHeatmapCellClick(cell: HeatmapCell) {
+  alert(JSON.stringify(cell, null, 2))
 }
 
 /**

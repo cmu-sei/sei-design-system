@@ -3,34 +3,37 @@
     class="sds-legend" 
     :class="getLegendContainerClasses(LEGEND_ALIGNMENT_CLASSES, props.position)"
   >
-    <ul 
-      :class="[isVertical ? 'flex flex-col gap-x-0 gap-y-2' : 'flex flex-wrap gap-x-6 gap-y-2']" 
-      role="list"
-    >
-      <li
-        v-for="(item, i) in items"
-        :key="item.label"
-        class="flex items-center gap-2 transition-opacity duration-150 cursor-default"
-        :class="[
-          hoveredIndex !== null && hoveredIndex !== i ? 'opacity-40' : 'opacity-100',
-          hoveredIndex !== null ? 'cursor-pointer' : 'cursor-default',
-        ]"
-        @mouseenter="emit('update:hoveredIndex', i)"
-        @mouseleave="emit('update:hoveredIndex', null)"
+    <slot>
+      <ul
+        :class="[isVertical ? 'flex flex-col gap-x-0 gap-y-2' : 'flex flex-wrap gap-x-6 gap-y-2']"
+        role="list"
       >
-        <span
-          v-if="item.color"
-          class="inline-block h-3.5 w-3.5 shrink-0 rounded-xs"
-          :style="{ backgroundColor: item.color }"
-          aria-hidden="true"
-        />
-        <span class="font-normal text-sm text-gray-600 dark:text-gray-400">{{ item.label }}</span>
-        <span 
-          v-if="item.value !== undefined" 
-          class="font-normaltext-sm text-gray-600 dark:text-gray-400 tabular-nums"
-        >{{ item.value }}</span>
-      </li>
-    </ul>
+        <li
+          v-for="(item, i) in items"
+          :key="item.label"
+          class="flex items-center gap-2 transition-opacity duration-150 cursor-default"
+          :class="[
+            hoveredIndex !== null && hoveredIndex !== i ? 'opacity-40' : 'opacity-100',
+            hoveredIndex !== null ? 'cursor-pointer' : 'cursor-default',
+          ]"
+          @mouseenter="emit('update:hoveredIndex', i)"
+          @mouseleave="emit('update:hoveredIndex', null)"
+        >
+          <span
+            v-if="item.color"
+            class="inline-block shrink-0"
+            :class="props.swatchShape === 'circle' ? 'h-3 w-3 rounded-full' : 'h-3.5 w-3.5 rounded-xs'"
+            :style="{ backgroundColor: item.color }"
+            aria-hidden="true"
+          />
+          <span class="font-normal text-sm text-gray-600 dark:text-gray-400">{{ item.label }}</span>
+          <span
+            v-if="item.value !== undefined"
+            class="font-normal text-sm text-gray-600 dark:text-gray-400 tabular-nums"
+          >{{ item.value }}</span>
+        </li>
+      </ul>
+    </slot>
   </div>
 </template>
 
@@ -40,6 +43,8 @@ export interface ChartLegendItem {
   value?: string | number
   color?: string
 }
+
+export type ChartSwatchShape = 'square' | 'circle'
 
 export type ChartLegendOrientation = 'horizontal' | 'vertical'
 
@@ -57,6 +62,8 @@ export interface ChartLegendProps {
   hoveredIndex?: number | null
   /** Legend items layout direction. @default 'horizontal' */
   orientation?: ChartLegendOrientation
+  /** Shape and size of colored legend swatches. Circle swatches are 12px; square swatches retain their 14px size. @default 'square' */
+  swatchShape?: ChartSwatchShape
   /** Legend position relative to the chart. @default 'bottom-left' */
   position?: ChartLegendPosition
 }
@@ -68,6 +75,7 @@ defineOptions({
 const props = withDefaults(defineProps<ChartLegendProps>(), {
   items: () => [],
   orientation: 'horizontal',
+  swatchShape: 'square',
   hoveredIndex: null,
   position: 'bottom-left',
 })
