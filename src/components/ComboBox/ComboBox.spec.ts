@@ -110,12 +110,17 @@ describe('ComboBox', () => {
     findAllInBody('[data-id="sds-scroll-area"] button').find(button => text(button) === label)
   const getTranslateY = (element: HTMLElement): number => {
     const match = element.style.transform.match(/translateY\((-?\d+(?:\.\d+)?)px\)/)
-    return match ? Number(match[1]) : 0
+    if (!match) throw new Error('Expected a translateY offset in pixels')
+    return Number(match[1])
   }
   const expectOptionVisibleInScrollArea = (scrollArea: HTMLElement, option: HTMLElement, height: number) => {
+    // jsdom rounds large CSS offsets during serialization, so compare bounds at the same precision.
+    const probe = document.createElement('div')
     const optionTop = getTranslateY(option)
-    expect(optionTop).toBeGreaterThanOrEqual(scrollArea.scrollTop)
-    expect(optionTop + height).toBeLessThanOrEqual(scrollArea.scrollTop + 288)
+    probe.style.transform = `translateY(${scrollArea.scrollTop}px)`
+    expect(optionTop).toBeGreaterThanOrEqual(getTranslateY(probe))
+    probe.style.transform = `translateY(${scrollArea.scrollTop + 288 - height}px)`
+    expect(optionTop).toBeLessThanOrEqual(getTranslateY(probe))
   }
 
   it.each([
