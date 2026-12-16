@@ -137,3 +137,4 @@ export type {
 
 export { useTooltip } from './useTooltip'
 export type { TooltipState } from './useTooltip'
+export { useControlAttrs } from './useControlAttrs'

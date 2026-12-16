@@ -43,7 +43,7 @@ exports[`Textarea > matches snapshot with rows prop assigned 1`] = `
 `;
 
 exports[`Textarea > matches snapshot with value prop assigned 1`] = `
-"<div data-id="sds-textarea" class="w-full relative" value="This is the text content"><textarea class="form-control resize-none" rows="5" maxlength="524288" minlength="0"></textarea>
+"<div data-id="sds-textarea" class="w-full relative"><textarea class="form-control resize-none" rows="5" maxlength="524288" minlength="0" value="This is the text content"></textarea>
   <!--v-if-->
 </div>"
 `;

@@ -76,3 +76,27 @@ describe('RadioGroup', () => {
     expect(wrapper.emitted()).toHaveProperty('click')
   })
 })
+describe('RadioGroup form submission', () => {
+  const options = [{ text: 'A', value: 'a' }, { text: 'B', value: 'b' }]
+
+  it('builds option ids from the group id', () => {
+    const wrapper = mount(Component, { props: { id: 'color', options } })
+    expect(wrapper.attributes('id')).toBe('color')
+    expect(wrapper.findAll('input').map(i => i.attributes('id'))).toEqual(['color__option_0', 'color__option_1'])
+    expect(wrapper.find('label').attributes('for')).toBe('color__option_0')
+  })
+
+  it('never renders "undefined" in ids without an id prop', () => {
+    const wrapper = mount(Component, { props: { options } })
+    expect(wrapper.html()).not.toContain('undefined')
+  })
+
+  it('submits the selected option under the group name', () => {
+    const form = document.createElement('form')
+    document.body.append(form)
+    const wrapper = mount(Component, { attachTo: form, props: { name: 'color', options, modelValue: 'b' } })
+    expect(new FormData(form).getAll('color')).toEqual(['b'])
+    wrapper.unmount()
+    form.remove()
+  })
+})

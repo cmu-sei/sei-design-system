@@ -112,7 +112,7 @@ describe('Datepicker', () => {
         }
       })
 
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
       expect(input.element.value).toBe('09/15/2022')
     })
 
@@ -122,7 +122,7 @@ describe('Datepicker', () => {
           modelValue: new Date(2022, 8, 15)
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('invalid date')
       await input.trigger('change')
@@ -141,7 +141,7 @@ describe('Datepicker', () => {
       await wrapper.setProps({ modelValue: new Date(2022, 8, 20) })
       await flushPromises()
 
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
       expect(input.element.value).toBe('09/20/2022')
     })
   })
@@ -167,7 +167,7 @@ describe('Datepicker', () => {
         }
       })
 
-      const startInput = wrapper.find('input[aria-label="Start date"]')
+      const startInput = wrapper.find('input.form-control')
       const endInput = wrapper.find('input[aria-label="End date"]')
       expect(startInput.element.value).toBe('09/03/2022')
       expect(endInput.element.value).toBe('09/08/2022')
@@ -180,7 +180,7 @@ describe('Datepicker', () => {
         }
       })
 
-      const startInput = wrapper.find('input[aria-label="Start date"]')
+      const startInput = wrapper.find('input.form-control')
       const endInput = wrapper.find('input[aria-label="End date"]')
       expect(startInput.element.value).toBe('')
       expect(endInput.element.value).toBe('')
@@ -193,7 +193,7 @@ describe('Datepicker', () => {
         }
       })
 
-      const startInput = wrapper.find('input[aria-label="Start date"]')
+      const startInput = wrapper.find('input.form-control')
       const endInput = wrapper.find('input[aria-label="End date"]')
       expect(startInput.element.value).toBe('09/03/2022')
       expect(endInput.element.value).toBe('')
@@ -205,7 +205,7 @@ describe('Datepicker', () => {
           modelValue: { start: null, end: null }
         }
       })
-      const startInput = wrapper.find('input[aria-label="Start date"]')
+      const startInput = wrapper.find('input.form-control')
       const endInput = wrapper.find('input[aria-label="End date"]')
 
       await startInput.setValue('09/15/2022')
@@ -254,7 +254,7 @@ describe('Datepicker', () => {
       })
       await flushPromises()
 
-      const startInput = wrapper.find('input[aria-label="Start date"]')
+      const startInput = wrapper.find('input.form-control')
       const endInput = wrapper.find('input[aria-label="End date"]')
       
       // Verify the watcher swapped the display (end date shown in start input, start date in end input)
@@ -272,7 +272,7 @@ describe('Datepicker', () => {
         }
       })
 
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
       expect(input.attributes('placeholder')).toBe('hh:mm am/pm')
     })
 
@@ -285,7 +285,7 @@ describe('Datepicker', () => {
         }
       })
 
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
       expect(input.element.value).toBe('02:30 pm')
     })
 
@@ -311,7 +311,7 @@ describe('Datepicker', () => {
         }
       })
 
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
       expect(input.attributes('placeholder')).toBe('mm/dd/yyyy hh:mm am/pm')
     })
 
@@ -324,7 +324,7 @@ describe('Datepicker', () => {
         }
       })
 
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
       expect(input.element.value).toBe('09/15/2022 02:30 pm')
     })
   })
@@ -338,7 +338,7 @@ describe('Datepicker', () => {
         }
       })
 
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
       expect(input.attributes('pattern')).toBe('[0-9]{2}/[0-9]{2}/[0-9]{4}')
     })
   })
@@ -486,7 +486,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('invalid date')
       await input.trigger('change')
@@ -500,7 +500,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('2022-09-15')
       await input.trigger('change')
@@ -515,7 +515,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('9/5/2022')
       await input.trigger('change')
@@ -534,7 +534,7 @@ describe('Datepicker', () => {
           min: minDate
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('09/05/2022')
       await input.trigger('change')
@@ -550,7 +550,7 @@ describe('Datepicker', () => {
           max: maxDate
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('09/15/2022')
       await input.trigger('change')
@@ -566,7 +566,7 @@ describe('Datepicker', () => {
           min: minDate
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('09/10/2022')
       await input.trigger('change')
@@ -583,7 +583,7 @@ describe('Datepicker', () => {
           max: maxDate
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('09/10/2022')
       await input.trigger('change')
@@ -594,15 +594,30 @@ describe('Datepicker', () => {
   })
 
   describe('Accessibility', () => {
-    it('should have proper aria-label for start date input', () => {
+    it('falls back to a mode-based label without an id', () => {
+      const wrapper = mount(Component, { props: { modelValue: null, mode: 'dateTime' } })
+      expect(wrapper.find('input.form-control').attributes('aria-label')).toBe('Date and time')
+    })
+
+    it('should defer to an external label when an id is set', () => {
       const wrapper = mount(Component, {
         props: {
-          modelValue: null
+          modelValue: null,
+          id: 'due'
         }
       })
 
-      const input = wrapper.find('input[aria-label="Start date"]')
-      expect(input.exists()).toBe(true)
+      expect(wrapper.find('input.form-control').attributes('aria-label')).toBeUndefined()
+    })
+
+    it('should label the start input in range mode', () => {
+      const wrapper = mount(Component, {
+        props: {
+          modelValue: { start: null, end: null }
+        }
+      })
+
+      expect(wrapper.find('input[aria-label="Start date"]').exists()).toBe(true)
     })
 
     it('should have proper aria-label for end date input in range mode', () => {
@@ -638,7 +653,7 @@ describe('Datepicker', () => {
 
       await wrapper.setProps({ modelValue: new Date(2022, 8, 20) })
 
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
       expect(input.element.value).toBe('09/20/2022')
     })
 
@@ -653,7 +668,7 @@ describe('Datepicker', () => {
         modelValue: { start: new Date(2022, 8, 10), end: new Date(2022, 8, 15) }
       })
 
-      const startInput = wrapper.find('input[aria-label="Start date"]')
+      const startInput = wrapper.find('input.form-control')
       const endInput = wrapper.find('input[aria-label="End date"]')
       expect(startInput.element.value).toBe('09/10/2022')
       expect(endInput.element.value).toBe('09/15/2022')
@@ -669,7 +684,7 @@ describe('Datepicker', () => {
       await wrapper.setProps({ modelValue: null })
       await flushPromises()
 
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
       expect(input.element.value).toBe('')
     })
   })
@@ -681,7 +696,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('09/15/2022')
       await input.trigger('keydown.enter')
@@ -696,7 +711,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('09/15/2022')
       await input.trigger('keydown.tab')
@@ -711,7 +726,7 @@ describe('Datepicker', () => {
           modelValue: new Date(2022, 8, 15)
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.trigger('keyup.down')
 
@@ -724,7 +739,7 @@ describe('Datepicker', () => {
           modelValue: new Date(2022, 8, 15)
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.trigger('keyup.up')
 
@@ -737,7 +752,7 @@ describe('Datepicker', () => {
           modelValue: { start: new Date(2022, 8, 3), end: new Date(2022, 8, 8) }
         }
       })
-      const startInput = wrapper.find('input[aria-label="Start date"]')
+      const startInput = wrapper.find('input.form-control')
       const endInput = wrapper.find('input[aria-label="End date"]')
 
       await startInput.trigger('mouseup')
@@ -753,7 +768,7 @@ describe('Datepicker', () => {
           modelValue: { start: new Date(2022, 8, 3), end: new Date(2022, 8, 8) }
         }
       })
-      const startInput = wrapper.find('input[aria-label="Start date"]')
+      const startInput = wrapper.find('input.form-control')
 
       await startInput.trigger('keyup')
 
@@ -818,7 +833,7 @@ describe('Datepicker', () => {
           mode: 'dateTime'
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('now')
       await input.trigger('change')
@@ -833,7 +848,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('today')
       await input.trigger('change')
@@ -848,7 +863,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('tomorrow')
       await input.trigger('change')
@@ -869,7 +884,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
       await input.setValue('yesterday')
       await input.trigger('change')
       await flushPromises()
@@ -891,7 +906,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('2022-09-15')
       await input.trigger('change')
@@ -906,7 +921,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('09-15-2022')
       await input.trigger('change')
@@ -921,7 +936,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('09152022')
       await input.trigger('change')
@@ -936,7 +951,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('9/15')
       await input.trigger('change')
@@ -952,7 +967,7 @@ describe('Datepicker', () => {
           mode: 'time'
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('2:30 PM')
       await input.trigger('change')
@@ -968,7 +983,7 @@ describe('Datepicker', () => {
           mode: 'time'
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('14:30')
       await input.trigger('change')
@@ -986,7 +1001,7 @@ describe('Datepicker', () => {
           readonly: true
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.trigger('focusin')
       await input.trigger('mousedown')
@@ -1005,7 +1020,7 @@ describe('Datepicker', () => {
         }
       })
 
-      const startInput = wrapper.find('input[aria-label="Start date"]')
+      const startInput = wrapper.find('input.form-control')
       const endInput = wrapper.find('input[aria-label="End date"]')
       expect(startInput.element.value).toBe('10:30 am')
       expect(endInput.element.value).toBe('03:45 pm')
@@ -1017,7 +1032,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('09/15/15')
       await input.trigger('change')
@@ -1032,7 +1047,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('09/2022')
       await input.trigger('change')
@@ -1047,7 +1062,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('09/')
       await input.trigger('change')
@@ -1064,7 +1079,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.trigger('focusin')
 
@@ -1077,7 +1092,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.trigger('mousedown')
 
@@ -1092,7 +1107,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('09/15/5')
       await input.trigger('change')
@@ -1107,7 +1122,7 @@ describe('Datepicker', () => {
           modelValue: null
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('09/15/75')
       await input.trigger('change')
@@ -1123,7 +1138,7 @@ describe('Datepicker', () => {
           mode: 'dateTime'
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       await input.setValue('09/15/2022 14:30:45')
       await input.trigger('change')
@@ -1141,7 +1156,7 @@ describe('Datepicker', () => {
           mode: 'date'
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
       expect(input.attributes('pattern')).toBe('[0-9]{2}/[0-9]{2}/[0-9]{4}')
     })
@@ -1153,9 +1168,9 @@ describe('Datepicker', () => {
           mode: 'time'
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
-      expect(input.attributes('pattern')).toBe('[0-9]{2}:[0-9]{2} [am|pm]')
+      expect(input.attributes('pattern')).toBe('[0-9]{2}:[0-9]{2} [aApP][mM]')
     })
 
     it('should have correct pattern for dateTime mode', () => {
@@ -1165,9 +1180,9 @@ describe('Datepicker', () => {
           mode: 'dateTime'
         }
       })
-      const input = wrapper.find('input[aria-label="Start date"]')
+      const input = wrapper.find('input.form-control')
 
-      expect(input.attributes('pattern')).toBe('[0-9]{2}/[0-9]{2}/[0-9]{4} [0-9]{2}:[0-9]{2} [am|pm]')
+      expect(input.attributes('pattern')).toBe('[0-9]{2}/[0-9]{2}/[0-9]{4} [0-9]{2}:[0-9]{2} [aApP][mM]')
     })
   })
 
@@ -1181,5 +1196,70 @@ describe('Datepicker', () => {
       expect(results.violations).toHaveLength(0)
       wrapper.unmount()
     })
+  })
+})
+describe('Datepicker form submission', () => {
+  it('sets id on the date input and name on an ISO hidden input', () => {
+    const wrapper = mount(Component, { props: { modelValue: null, id: 'due', name: 'due' } })
+    const input = wrapper.find('input.form-control')
+    expect(input.attributes('id')).toBe('due')
+    expect(input.attributes('name')).toBeUndefined()
+    expect(wrapper.find('input[type="hidden"]').attributes('name')).toBe('due')
+  })
+
+  it.each([
+    ['date', '2026-12-15'],
+    ['dateTime', '2026-12-15T09:30'],
+    ['time', '09:30']
+  ] as const)('submits an ISO value in %s mode', (mode, expected) => {
+    const form = document.createElement('form')
+    document.body.append(form)
+    const wrapper = mount(Component, { attachTo: form, props: { modelValue: new Date(2026, 11, 15, 9, 30), mode, name: 'due' } })
+    expect(new FormData(form).getAll('due')).toEqual([expected])
+    wrapper.unmount()
+    form.remove()
+  })
+
+  it('submits an empty value when no date is chosen', () => {
+    const form = document.createElement('form')
+    document.body.append(form)
+    const wrapper = mount(Component, { attachTo: form, props: { modelValue: null, name: 'due' } })
+    expect(new FormData(form).getAll('due')).toEqual([''])
+    wrapper.unmount()
+    form.remove()
+  })
+
+  it('submits range values as name_start and name_end', () => {
+    const form = document.createElement('form')
+    document.body.append(form)
+    const wrapper = mount(Component, { attachTo: form, props: { modelValue: { start: new Date(2026, 11, 15), end: null }, name: 'trip' } })
+    expect([...new FormData(form)]).toEqual([['trip_start', '2026-12-15'], ['trip_end', '']])
+    wrapper.unmount()
+    form.remove()
+  })
+
+  it('does not submit while disabled', () => {
+    const form = document.createElement('form')
+    document.body.append(form)
+    const wrapper = mount(Component, { attachTo: form, props: { modelValue: new Date(2026, 11, 15), name: 'due', disabled: true } })
+    expect(new FormData(form).has('due')).toBe(false)
+    wrapper.unmount()
+    form.remove()
+  })
+
+  it('suffixes the end input id in range mode', () => {
+    const wrapper = mount(Component, { props: { modelValue: { start: null, end: null }, id: 'trip', name: 'trip' } })
+    expect(wrapper.find('input[aria-label="End date"]').attributes('id')).toBe('trip-end')
+  })
+})
+
+describe('Datepicker input pattern', () => {
+  it.each(['date', 'time', 'dateTime'] as const)('is a valid browser pattern that accepts the displayed %s value', (mode) => {
+    const wrapper = mount(Component, { props: { modelValue: new Date(2026, 11, 15, 21, 5), mode } })
+    const input = wrapper.find('input.form-control').element as HTMLInputElement
+    // Browsers compile `pattern` with the `v` flag and anchor it to the full value
+    const pattern = new RegExp(`^(?:${input.pattern})$`, 'v')
+    expect(pattern.test(input.value)).toBe(true)
+    expect(pattern.test(input.value.toUpperCase())).toBe(true)
   })
 })

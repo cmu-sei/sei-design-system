@@ -36,3 +36,17 @@ describe('Form Group', () => {
     document.body.removeChild(div)
   })
 })
+
+describe('FormGroup label association', () => {
+  it('only puts the id on the slotted field, so the label targets it', () => {
+    const wrapper = mount(Component, {
+      attachTo: document.body,
+      props: { label: 'Name', labelFor: 'name' },
+      slots: { default: '<template #default="{ id }"><input :id="id"></template>' }
+    })
+    expect(wrapper.attributes('id')).toBeUndefined()
+    expect(document.querySelectorAll('#name')).toHaveLength(1)
+    expect(wrapper.find('label').element.control).toBe(wrapper.find('input').element)
+    wrapper.unmount()
+  })
+})

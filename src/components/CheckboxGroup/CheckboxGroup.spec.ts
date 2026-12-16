@@ -75,3 +75,26 @@ describe('CheckboxGroup', () => {
     expect(wrapper.emitted()).toHaveProperty('click')
   })
 })
+describe('CheckboxGroup form submission', () => {
+  const options = [{ text: 'A', value: 'a' }, { text: 'B', value: 'b' }, { text: 'C', value: 'c' }]
+
+  it('builds option ids from the group id', () => {
+    const wrapper = mount(Component, { props: { id: 'tags', options } })
+    expect(wrapper.attributes('id')).toBe('tags')
+    expect(wrapper.findAll('input').map(i => i.attributes('id'))).toEqual(['tags__option_0', 'tags__option_1', 'tags__option_2'])
+  })
+
+  it('never renders "undefined" in ids without an id prop', () => {
+    const wrapper = mount(Component, { props: { options } })
+    expect(wrapper.html()).not.toContain('undefined')
+  })
+
+  it('submits every checked option under the group name', () => {
+    const form = document.createElement('form')
+    document.body.append(form)
+    const wrapper = mount(Component, { attachTo: form, props: { name: 'tags', options, modelValue: ['a', 'c'] } })
+    expect(new FormData(form).getAll('tags')).toEqual(['a', 'c'])
+    wrapper.unmount()
+    form.remove()
+  })
+})

@@ -1,11 +1,13 @@
 <template>
   <div
+    v-bind="rootAttrs"
     data-id="sds-input"
     class="w-full relative"
   >
     <input
       :id="id || undefined"
       v-model="text"
+      :name="name || undefined"
       class="form-control"
       :class="{
         ...validationClasses,
@@ -19,6 +21,7 @@
       :readonly="readonly || undefined"
       :required="required || undefined"
       :pattern="pattern || undefined"
+      v-bind="controlAttrs"
     >
     <character-counter
       v-if="countCharacters"
@@ -31,11 +34,14 @@
 
 <script setup lang="ts">
 import CharacterCounter from '../CharacterCounter/CharacterCounter.vue'
-import { useFormField } from '@/composables'
+import { useControlAttrs, useFormField } from '@/composables'
 
 defineOptions({
-  name: 'SdsInput'
+  name: 'SdsInput',
+  inheritAttrs: false
 })
+
+const { rootAttrs, controlAttrs } = useControlAttrs()
 
 interface InputProps {
   /**
@@ -50,6 +56,10 @@ interface InputProps {
    * Determines the id of the input.
    */
   id?: string
+  /**
+   * The name submitted with the form data.
+   */
+  name?: string
   /**
    * Determines the placeholder of the component.
    */
@@ -96,6 +106,7 @@ const props = withDefaults(defineProps<InputProps>(), {
   countCharacters: false,
   maxlength: 524288,
   id: undefined,
+  name: undefined,
   placeholder: '',
   type: 'text',
   size: 'md',

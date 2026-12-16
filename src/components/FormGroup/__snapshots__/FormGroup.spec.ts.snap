@@ -4,7 +4,6 @@ exports[`Form Group > should match its default snapshot 1`] = `
 <div
   class="flex flex-col gap-2"
   data-id="sds-form-group"
-  id="v-0"
 >
   <!--v-if-->
   <label

@@ -87,6 +87,7 @@ exports[`Datepicker > Snapshots > should hide arrow for a range selection 1`] = 
         />
       </div>
       
+      <!--v-if-->
     </div>
     
   </div>
@@ -134,7 +135,7 @@ exports[`Datepicker > Snapshots > should match its default snapshot 1`] = `
           </span>
         </button>
         <input
-          aria-label="Start date"
+          aria-label="Date"
           class="form-control"
           pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}"
           placeholder="mm/dd/yyyy"
@@ -142,6 +143,7 @@ exports[`Datepicker > Snapshots > should match its default snapshot 1`] = `
           type="text"
         />
       </div>
+      <!--v-if-->
       <!--v-if-->
     </div>
     
@@ -257,6 +259,7 @@ exports[`Datepicker > Snapshots > should show disabled 1`] = `
         />
       </div>
       
+      <!--v-if-->
     </div>
     
   </div>
@@ -367,6 +370,7 @@ exports[`Datepicker > Snapshots > should show invalid 1`] = `
         />
       </div>
       
+      <!--v-if-->
     </div>
     
   </div>
@@ -481,6 +485,7 @@ exports[`Datepicker > Snapshots > should show readonly 1`] = `
         />
       </div>
       
+      <!--v-if-->
     </div>
     
   </div>
@@ -593,6 +598,7 @@ exports[`Datepicker > Snapshots > should show required 1`] = `
         />
       </div>
       
+      <!--v-if-->
     </div>
     
   </div>
@@ -703,6 +709,7 @@ exports[`Datepicker > Snapshots > should show the arrow for a range selection 1`
         />
       </div>
       
+      <!--v-if-->
     </div>
     
   </div>
@@ -752,7 +759,7 @@ exports[`Datepicker > Snapshots > should show the sm size with the dateTime mode
         <input
           aria-label="Start date"
           class="form-control"
-          pattern="[0-9]{2}/[0-9]{2}/[0-9]{4} [0-9]{2}:[0-9]{2} [am|pm]"
+          pattern="[0-9]{2}/[0-9]{2}/[0-9]{4} [0-9]{2}:[0-9]{2} [aApP][mM]"
           placeholder="mm/dd/yyyy hh:mm am/pm"
           title="mm/dd/yyyy hh:mm am/pm"
           type="text"
@@ -806,13 +813,14 @@ exports[`Datepicker > Snapshots > should show the sm size with the dateTime mode
         <input
           aria-label="End date"
           class="form-control"
-          pattern="[0-9]{2}/[0-9]{2}/[0-9]{4} [0-9]{2}:[0-9]{2} [am|pm]"
+          pattern="[0-9]{2}/[0-9]{2}/[0-9]{4} [0-9]{2}:[0-9]{2} [aApP][mM]"
           placeholder="mm/dd/yyyy hh:mm am/pm"
           title="mm/dd/yyyy hh:mm am/pm"
           type="text"
         />
       </div>
       
+      <!--v-if-->
     </div>
     
   </div>
@@ -862,7 +870,7 @@ exports[`Datepicker > Snapshots > should show the sm size with the time mode 1`]
         <input
           aria-label="Start date"
           class="form-control"
-          pattern="[0-9]{2}:[0-9]{2} [am|pm]"
+          pattern="[0-9]{2}:[0-9]{2} [aApP][mM]"
           placeholder="hh:mm am/pm"
           title="hh:mm am/pm"
           type="text"
@@ -916,13 +924,14 @@ exports[`Datepicker > Snapshots > should show the sm size with the time mode 1`]
         <input
           aria-label="End date"
           class="form-control"
-          pattern="[0-9]{2}:[0-9]{2} [am|pm]"
+          pattern="[0-9]{2}:[0-9]{2} [aApP][mM]"
           placeholder="hh:mm am/pm"
           title="hh:mm am/pm"
           type="text"
         />
       </div>
       
+      <!--v-if-->
     </div>
     
   </div>
@@ -1033,6 +1042,7 @@ exports[`Datepicker > Snapshots > should show valid 1`] = `
         />
       </div>
       
+      <!--v-if-->
     </div>
     
   </div>

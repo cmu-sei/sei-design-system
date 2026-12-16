@@ -1,8 +1,6 @@
 <template>
   <Component
     :is="el"
-    :id="id"
-    ref="root"
     :disabled="el === 'fieldset' ? disabled : undefined"
     data-id="sds-form-group"
     class="flex"
@@ -246,9 +244,6 @@ const props = withDefaults(defineProps<FormGroupProps>(), {
   disabled: false,
 })
 
-const root = ref()
-
-const id = computed(() => {
-  return props.labelFor || useId()
-})
+const generatedId = useId()
+const id = computed(() => props.labelFor || generatedId)
 </script>

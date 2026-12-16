@@ -1,6 +1,7 @@
 <template>
   <div
     ref="root"
+    v-bind="rootAttrs"
     data-id="sds-multiselect"
     class="sds-multiselect"
     :class="{
@@ -78,7 +79,9 @@
         </select>
         <label>
           <input
+            :id="id || undefined"
             ref="input"
+            v-bind="controlAttrs"
             :value="model"
             :placeholder="showPlaceholder ? placeholder : ''"
             :readonly="isReadonlyInput || undefined"
@@ -95,7 +98,10 @@
             @blur="handleBlur($event)"
             @input="search($event)"
           >
-          <span class="sr-only">Enter text</span>
+          <span
+            v-if="!id"
+            class="sr-only"
+          >Enter text</span>
         </label>
       </li>
     </ul>
@@ -116,9 +122,9 @@
       class="multiselect-caret"
     />
     <select
-      v-if="id"
-      :id="id"
-      :required="required || undefined"
+      v-if="name"
+      :name="name"
+      :disabled="disabled || undefined"
       :multiple="multiple || undefined"
       class="sr-only"
       aria-hidden="true"
@@ -126,8 +132,8 @@
     >
       <option
         v-for="i in selected"
-        :key="i.id as string"
-        :value="i.id"
+        :key="String(i[valueKey])"
+        :value="String(i[valueKey])"
         selected
       >
         {{ i[labelKey] }}
@@ -229,7 +235,7 @@
 </template>
 
 <script setup lang="ts">
-import { useDebounce, useEventListener, useFormField } from '@/composables'
+import { useControlAttrs, useDebounce, useEventListener, useFormField } from '@/composables'
 
 export interface MultiselectOption {
   [id: string | number]: unknown
@@ -242,9 +248,13 @@ export interface MultiselectTag {
 
 interface MultiselectProps {
   /**
-   * Determines the id of the component.
+   * The id of the text input.
    */
   id?: string;
+  /**
+   * The name submitted with the form data. Each selected option submits its `valueKey` value.
+   */
+  name?: string;
   /**
    * An array of the selected options.
    */
@@ -395,11 +405,15 @@ interface MultiselectProps {
 }
 
 defineOptions({
-  name: 'SdsMultiselect'
+  name: 'SdsMultiselect',
+  inheritAttrs: false
 })
+
+const { rootAttrs, controlAttrs } = useControlAttrs()
 
 const props = withDefaults(defineProps<MultiselectProps>(), {
   id: undefined,
+  name: undefined,
   selected: () => [],
   options: () => [],
   valueKey: 'key',
