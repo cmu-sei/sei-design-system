@@ -1,7 +1,6 @@
 <template>
   <div
-    :id="id"
-    ref="root"
+    :id="groupId"
     data-id="sds-checkbox-group"
     class="flex"
     :class="{
@@ -11,17 +10,17 @@
   >
     <div
       v-for="(option, index) in options"
-      :key="`${root?.id}_${JSON.stringify(option)}`"
+      :key="`${groupId}_${JSON.stringify(option)}`"
       class="flex gap-2 items-start"
     >
       <input
-        :id="`${root?.id}__option_${index}`"
+        :id="`${groupId}__option_${index}`"
         v-model="model"
         type="checkbox"
         class="relative top-1"
         :class="validationClasses"
         :value="option[valueKey!]"
-        :name="name ? name : `${root?.id}__option`"
+        :name="name ? name : `${groupId}__option`"
         :required="(required && model.length < 1) || undefined"
         :disabled="disabled || undefined"
         :readonly="readonly || undefined"
@@ -30,11 +29,11 @@
       <!-- @slot Label content (used to replace label element). @binding optionId, option -->
       <slot
         name="label"
-        :option-id="`${root?.id}__option_${index}`"
+        :option-id="`${groupId}__option_${index}`"
         :option="option"
       >
         <label
-          :for="`${root?.id}__option_${index}`"
+          :for="`${groupId}__option_${index}`"
           :class="{
             'opacity-50 pointer-events-none select-none': disabled || readonly
           }"
@@ -53,13 +52,15 @@ export interface CheckboxGroupOption<T> {
   [key: string]: T
 }
 
-const id = useId()
-
 defineOptions({
   name: "SdsCheckboxGroup"
 })
 
 interface CheckboxGroupProps {
+  /**
+   * The id of the group. Option input ids are derived from it.
+   */
+  id?: string
   /**
    * The name of the checkbox form field.
    */
@@ -103,6 +104,7 @@ interface CheckboxGroupProps {
 }
 
 const props = withDefaults(defineProps<CheckboxGroupProps>(), {
+  id: undefined,
   name: null,
   options: () => [],
   stacked: false,
@@ -124,7 +126,8 @@ const emit = defineEmits(['change'])
 
 const { validationClasses } = useFormField(props)
 
-const root = ref()
+const generatedId = useId()
+const groupId = computed(() => props.id || generatedId)
 
 const onChange = (value: CheckboxGroupOptionValue) => {
   /**

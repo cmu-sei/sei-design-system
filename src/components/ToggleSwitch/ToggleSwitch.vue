@@ -1,9 +1,11 @@
 <template>
   <div
+    v-bind="rootAttrs"
     data-id="sds-toggle-switch"
     class="flex items-center"
   >
     <button
+      :id="id || undefined"
       type="button"
       class="disabled:opacity-50 dark:disabled:opacity-100 hover:shadow-md relative inline-flex shrink-0 h-6 w-11 border-2 border-transparent rounded-full cursor-pointer transition-colors ease-in-out duration-200 focus:outline-hidden disabled:cursor-default disabled:shadow-none"
       :class="[
@@ -12,6 +14,7 @@
       :disabled="disabled || undefined"
       role="switch"
       :aria-checked="isToggled"
+      v-bind="controlAttrs"
       @click="update"
     >
       <span
@@ -24,15 +27,35 @@
       />
       <span class="sr-only">Toggle switch</span>
     </button>
+    <input
+      v-if="name"
+      type="hidden"
+      :name="name"
+      :value="String(isToggled)"
+      :disabled="disabled || undefined"
+    >
   </div>
 </template>
 
 <script setup lang="ts">
+import { useControlAttrs } from '@/composables'
+
 defineOptions({
-  name: 'SdsToggleSwitch'
+  name: 'SdsToggleSwitch',
+  inheritAttrs: false
 })
 
+const { rootAttrs, controlAttrs } = useControlAttrs()
+
 interface ToggleSwitchProps {
+  /**
+   * The id of the switch button.
+   */
+  id?: string
+  /**
+   * The name submitted with the form data. The submitted value is `true` or `false`.
+   */
+  name?: string
   /**
    * Disables the component to prevent user interaction.
    */
@@ -40,6 +63,8 @@ interface ToggleSwitchProps {
 }
 
 withDefaults(defineProps<ToggleSwitchProps>(), {
+  id: undefined,
+  name: undefined,
   disabled: false
 })
 

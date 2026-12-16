@@ -48,3 +48,37 @@ describe('ToggleSwitch.vue', () => {
     expect(wrapper.html()).toMatchSnapshot()
   })
 });
+
+describe('ToggleSwitch form submission', () => {
+  it('sets id on the switch', () => {
+    const wrapper = mount(Component, { props: { id: 'notify' } })
+    expect(wrapper.find('button').attributes('id')).toBe('notify')
+  })
+
+  it('submits true or false under its name', async () => {
+    const form = document.createElement('form')
+    document.body.append(form)
+    const wrapper = mount(Component, { attachTo: form, props: { name: 'notify', modelValue: false, 'onUpdate:modelValue': (v: boolean) => wrapper.setProps({ modelValue: v }) } })
+    expect(new FormData(form).get('notify')).toBe('false')
+    await wrapper.find('button').trigger('click')
+    expect(new FormData(form).get('notify')).toBe('true')
+    wrapper.unmount()
+    form.remove()
+  })
+
+  it('renders no hidden input without a name', () => {
+    const wrapper = mount(Component)
+    expect(wrapper.find('input').exists()).toBe(false)
+  })
+})
+
+describe('ToggleSwitch disabled submission', () => {
+  it('does not submit while disabled', () => {
+    const form = document.createElement('form')
+    document.body.append(form)
+    const wrapper = mount(Component, { attachTo: form, props: { name: 'notify', disabled: true } })
+    expect(new FormData(form).has('notify')).toBe(false)
+    wrapper.unmount()
+    form.remove()
+  })
+})

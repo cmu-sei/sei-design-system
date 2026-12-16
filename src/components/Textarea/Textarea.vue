@@ -1,11 +1,13 @@
 <template>
   <div
+    v-bind="rootAttrs"
     data-id="sds-textarea"
     class="w-full relative"
   >
     <textarea
       :id="id"
       v-model="text"
+      :name="name || undefined"
       class="form-control"
       :class="{ ...validationClasses, 'resize-none': !resize }"
       :rows="rows"
@@ -16,6 +18,7 @@
       :disabled="disabled || undefined"
       :readonly="readonly || undefined"
       :required="required || undefined"
+      v-bind="controlAttrs"
     />
     <character-counter
       v-if="countCharacters"
@@ -29,11 +32,14 @@
 
 <script setup lang="ts">
 import CharacterCounter from '../CharacterCounter/CharacterCounter.vue'
-import { useFormField } from '@/composables'
+import { useControlAttrs, useFormField } from '@/composables'
 
 defineOptions({
-  name: 'SdsTextarea'
+  name: 'SdsTextarea',
+  inheritAttrs: false
 })
+
+const { rootAttrs, controlAttrs } = useControlAttrs()
 
 interface TextareaProps {
   /**
@@ -52,6 +58,10 @@ interface TextareaProps {
    * Determines the id of the textarea.
    */
   id?: string
+  /**
+   * The name submitted with the form data.
+   */
+  name?: string
   /**
    * Determines the placeholder text of the component.
    */
@@ -95,6 +105,7 @@ const props = withDefaults(defineProps<TextareaProps>(), {
   minlength: 0,
   maxlength: 524288,
   id: undefined,
+  name: undefined,
   placeholder: '',
   rows: 5,
   autofocus: false,

@@ -300,3 +300,20 @@ describe('Input.vue', () => {
     expect(input.attributes('maxlength')).toBe('10')
   })
 })
+describe('Input form submission', () => {
+  it('sets name on the input, not the wrapper', () => {
+    const wrapper = mount(Component, { props: { id: 'bio', name: 'bio' } })
+    expect(wrapper.attributes('name')).toBeUndefined()
+    expect(wrapper.find('input').attributes('name')).toBe('bio')
+  })
+
+  it('submits the typed value under its name', async () => {
+    const form = document.createElement('form')
+    document.body.append(form)
+    const wrapper = mount(Component, { attachTo: form, props: { name: 'bio' } })
+    await wrapper.find('input').setValue('hello')
+    expect(new FormData(form).get('bio')).toBe('hello')
+    wrapper.unmount()
+    form.remove()
+  })
+})

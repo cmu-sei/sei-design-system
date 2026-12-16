@@ -1,5 +1,6 @@
 <template>
   <SdsFloatingUi
+    v-bind="rootAttrs"
     data-id="sds-datepicker"
     class="w-full"
     :placement="placement"
@@ -41,9 +42,10 @@
             <span class="sr-only">Select a date</span>
           </button>
           <input
+            :id="id || undefined"
             ref="startDateInput"
             v-model="inputDate.start"
-            aria-label="Start date"
+            :aria-label="isRange ? 'Start date' : id ? undefined : fallbackLabel"
             type="text"
             class="form-control"
             :title="`${placeholder}`"
@@ -52,6 +54,7 @@
             :disabled="disabled || undefined"
             :required="required || undefined"
             :pattern="inputPattern"
+            v-bind="controlAttrs"
             @focusin="!readonly ? open() : undefined"
             @mouseup="inputToChange = 'start'"
             @keyup="inputToChange = 'start'"
@@ -104,6 +107,7 @@
               <span class="sr-only">Select a date</span>
             </button>
             <input
+              :id="id ? `${id}-end` : undefined"
               ref="endDateInput"
               v-model="inputDate.end"
               aria-label="End date"
@@ -127,6 +131,16 @@
             >
           </div>
         </template>
+        <template v-if="name">
+          <input
+            v-for="field in submittedFields"
+            :key="field.name"
+            type="hidden"
+            :name="field.name"
+            :value="field.value"
+            :disabled="disabled || undefined"
+          >
+        </template>
       </div>
     </template>
     <template #default="{ close }">
@@ -146,7 +160,7 @@
 </template>
 
 <script setup lang="ts">
-import { useFormField} from '@/composables'
+import { useControlAttrs, useFormField } from '@/composables'
 import SdsFloatingUi from '../FloatingUi/FloatingUi.vue'
 import SdsCalendar from '../Calendar/Calendar.vue'
 
@@ -172,6 +186,15 @@ import type { CalendarDate, CalendarMode, CalendarRange } from '../Calendar/Cale
 export type DatepickerPlacement = BasePlacement | 'auto' | 'auto-start' | 'auto-end'
 
 interface DatepickerProps {
+  /**
+   * The id of the date input. In range mode the end input uses `${id}-end`.
+   */
+  id?: string;
+  /**
+   * The name submitted with the form data. The value is ISO formatted: `yyyy-MM-dd`, `yyyy-MM-ddTHH:mm` or `HH:mm`
+   * depending on `mode`. In range mode the values submit as `${name}_start` and `${name}_end`.
+   */
+  name?: string;
   /**
    * The z-index for the popover.
    */
@@ -228,10 +251,16 @@ interface DatepickerProps {
 }
 
 defineOptions({
-  name: 'SdsDatepicker'
+  name: 'SdsDatepicker',
+  inheritAttrs: false
 })
 
+// Props meant for the popover (strategy, offset, etc.) used to fall through to SdsFloatingUi; keep them there
+const { rootAttrs, controlAttrs } = useControlAttrs(Object.keys(SdsFloatingUi.props ?? {}))
+
 const props = withDefaults(defineProps<DatepickerProps>(), {
+  id: undefined,
+  name: undefined,
   zIndex: '50',
   hideArrow: false,
   size: 'md',
@@ -293,6 +322,23 @@ const zIndexClass = computed(() => {
   }
 })
 
+const isoFormat = computed(() => ({ date: 'yyyy-MM-dd', time: 'HH:mm', dateTime: "yyyy-MM-dd'T'HH:mm" })[props.mode] ?? 'yyyy-MM-dd')
+
+const toIso = (date: CalendarDate | undefined) => date ? format(date, isoFormat.value) : ''
+
+const submittedFields = computed(() => {
+  const value = model.value
+  if (value instanceof Date || !value) {
+    return [{ name: props.name, value: toIso(value) }]
+  }
+  return [
+    { name: `${props.name}_start`, value: toIso(value.start) },
+    { name: `${props.name}_end`, value: toIso(value.end) }
+  ]
+})
+
+const fallbackLabel = computed(() => ({ date: 'Date', time: 'Time', dateTime: 'Date and time' })[props.mode] ?? 'Date')
+
 const isRange = computed(() => {
   return model.value && !(model.value instanceof Date)
 })
@@ -328,9 +374,9 @@ const inputPattern = computed(() => {
     case 'date':
       return '[0-9]{2}/[0-9]{2}/[0-9]{4}'
     case 'time':
-      return '[0-9]{2}:[0-9]{2} [am|pm]'
+      return '[0-9]{2}:[0-9]{2} [aApP][mM]'
     case 'dateTime':
-      return '[0-9]{2}/[0-9]{2}/[0-9]{4} [0-9]{2}:[0-9]{2} [am|pm]'
+      return '[0-9]{2}/[0-9]{2}/[0-9]{4} [0-9]{2}:[0-9]{2} [aApP][mM]'
     default:
       return '[0-9]{2}/[0-9]{2}/[0-9]{4}'
   }
